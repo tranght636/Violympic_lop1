@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { AuthUser, UserProfile, UserRole } from "../types/auth";
+import { setServerTtsEnabled } from "../utils/ttsClient";
 
 interface LoginScreenProps {
   onLoginSuccess: (token: string, user: AuthUser) => void;
@@ -87,7 +88,11 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
     fetch("/api/auth/profiles")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!active || !data || !Array.isArray(data.profiles)) return;
+        if (!active || !data) return;
+        if (typeof data.ttsEnabled === "boolean") {
+          setServerTtsEnabled(data.ttsEnabled);
+        }
+        if (!Array.isArray(data.profiles)) return;
         setProfiles((prev) => {
           const merged = mergeProfiles(data.profiles as UserProfile[], prev);
           saveLocalProfiles(merged);

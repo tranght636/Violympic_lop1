@@ -26,7 +26,7 @@ import {
 } from "../data/grade1VietnamesePack";
 import { getPaperExamsBySubjectTerm, PaperExamDefinition } from "../data/paperExams";
 import { ExamTerm } from "../types/quiz";
-import { fetchTtsAudioDataUrl } from "../utils/ttsClient";
+import { playSpeechOrAudio, stopManagedPlayback } from "../utils/audioPlayback";
 import { SpeakIconButton } from "./SpeakIconButton";
 
 const STORAGE_KEY_VI_LEARNED = "olympic_lop1_vi_learned_v1";
@@ -102,86 +102,33 @@ export function VietnameseLearnScreen({
   );
 
   // Audio playback for interactive tiles
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const isAudioOwnerRef = useRef(false);
   const slowModeRef = useRef(slowMode);
   slowModeRef.current = slowMode;
 
   useEffect(() => {
     return () => {
-      stopTileAudio();
+      if (isAudioOwnerRef.current) {
+        isAudioOwnerRef.current = false;
+        stopManagedPlayback(false);
+      }
     };
   }, []);
-
-  function stopTileAudio() {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-      audioRef.current = null;
-    }
-    utteranceRef.current = null;
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-  }
-
-  function applyAudioRate(audio: HTMLAudioElement, rate: number) {
-    audio.defaultPlaybackRate = rate;
-    audio.playbackRate = rate;
-    audio.preservesPitch = true;
-  }
 
   async function speakVietnamese(text: string) {
     const clean = text.trim();
     if (!clean) return;
-    stopTileAudio();
-
-    const audioDataUrl = await fetchTtsAudioDataUrl(clean, "vi");
-    const activeSlow = slowModeRef.current;
-
-    if (audioDataUrl) {
-      const audio = new Audio(audioDataUrl);
-      applyAudioRate(audio, activeSlow ? 0.58 : 1.0);
-      audioRef.current = audio;
-      audio.onloadedmetadata = () => {
-        applyAudioRate(audio, slowModeRef.current ? 0.58 : 1.0);
-      };
-      audio.onplay = () => {
-        audio.playbackRate = slowModeRef.current ? 0.58 : 1.0;
-      };
-      audio.onended = () => {
-        audioRef.current = null;
-      };
-      audio.onerror = () => {
-        audioRef.current = null;
-      };
-      audio.play().catch(() => {
-        audioRef.current = null;
-      });
-      return;
-    }
-
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = "vi-VN";
-        utter.rate = activeSlow ? 0.55 : 1.0;
-        const voices = window.speechSynthesis.getVoices();
-        const viVoice = voices.find((v) => v.lang.toLowerCase().startsWith("vi"));
-        if (viVoice) utter.voice = viVoice;
-        utter.onend = () => {
-          utteranceRef.current = null;
-        };
-        utter.onerror = () => {
-          utteranceRef.current = null;
-        };
-        utteranceRef.current = utter;
-        window.speechSynthesis.speak(utter);
-      } catch {
-        utteranceRef.current = null;
-      }
-    }
+    isAudioOwnerRef.current = true;
+    await playSpeechOrAudio({
+      text: clean,
+      lang: "vi",
+      slow: slowModeRef.current,
+      callbacks: {
+        onEnd: () => {
+          isAudioOwnerRef.current = false;
+        },
+      },
+    });
   }
 
   function toggleMastered(id: string) {

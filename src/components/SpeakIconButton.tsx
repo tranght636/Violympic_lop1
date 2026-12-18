@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Square, Volume2 } from "lucide-react";
-import { fetchTtsAudioDataUrl } from "../utils/ttsClient";
+import {
+  playSpeechOrAudio,
+  setManagedAudioSlowMode,
+  stopManagedPlayback,
+} from "../utils/audioPlayback";
 
 interface SpeakIconButtonProps {
   text: string;
@@ -10,9 +14,6 @@ interface SpeakIconButtonProps {
   slow?: boolean;
 }
 
-const SLOW_AUDIO_RATE = 0.58;
-const SLOW_SPEECH_RATE = 0.55;
-
 export function SpeakIconButton({
   text,
   lang = "en",
@@ -21,120 +22,48 @@ export function SpeakIconButton({
   slow = false,
 }: SpeakIconButtonProps) {
   const [status, setStatus] = useState<"idle" | "loading" | "playing">("idle");
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
-  const slowRef = useRef(slow);
-  slowRef.current = slow;
+  const isOwnerActiveRef = useRef(false);
   const cleanText = text.trim();
 
   useEffect(() => {
     return () => {
-      stopPlayback();
+      if (isOwnerActiveRef.current) {
+        isOwnerActiveRef.current = false;
+        stopManagedPlayback(false);
+      }
     };
   }, [cleanText]);
 
   useEffect(() => {
-    if (audioRef.current) {
-      const rate = slow ? SLOW_AUDIO_RATE : 1.0;
-      audioRef.current.defaultPlaybackRate = rate;
-      audioRef.current.playbackRate = rate;
+    if (isOwnerActiveRef.current) {
+      setManagedAudioSlowMode(slow);
     }
   }, [slow]);
-
-  function stopPlayback() {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-      audioRef.current = null;
-    }
-    utteranceRef.current = null;
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    setStatus("idle");
-  }
-
-  function applyAudioRate(audio: HTMLAudioElement, rate: number) {
-    audio.defaultPlaybackRate = rate;
-    audio.playbackRate = rate;
-    audio.preservesPitch = true;
-  }
-
-  function playViaElement(src: string, rate: number) {
-    const audio = new Audio(src);
-    applyAudioRate(audio, rate);
-    audioRef.current = audio;
-    audio.onloadedmetadata = () => {
-      applyAudioRate(audio, slowRef.current ? SLOW_AUDIO_RATE : 1.0);
-    };
-    audio.onplay = () => {
-      audio.playbackRate = slowRef.current ? SLOW_AUDIO_RATE : 1.0;
-    };
-    audio.onended = () => {
-      audioRef.current = null;
-      setStatus("idle");
-    };
-    audio.onerror = () => {
-      audioRef.current = null;
-      setStatus("idle");
-    };
-    setStatus("playing");
-    audio.play().catch(() => {
-      audioRef.current = null;
-      setStatus("idle");
-    });
-  }
-
-  function playViaSpeech(targetText: string, rate: number): boolean {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(targetText);
-      utter.lang = lang === "en" ? "en-US" : "vi-VN";
-      utter.rate = rate;
-      const voices = window.speechSynthesis.getVoices();
-      const matched = voices.find((v) =>
-        v.lang.toLowerCase().startsWith(lang === "en" ? "en" : "vi")
-      );
-      if (matched) utter.voice = matched;
-      utter.onend = () => {
-        utteranceRef.current = null;
-        setStatus("idle");
-      };
-      utter.onerror = () => {
-        utteranceRef.current = null;
-        setStatus("idle");
-      };
-      utteranceRef.current = utter;
-      setStatus("playing");
-      window.speechSynthesis.speak(utter);
-      return true;
-    } catch {
-      utteranceRef.current = null;
-      return false;
-    }
-  }
 
   async function handleClick() {
     if (!cleanText) return;
     if (status === "playing") {
-      stopPlayback();
+      isOwnerActiveRef.current = false;
+      stopManagedPlayback(true);
+      setStatus("idle");
       return;
     }
     if (status === "loading") return;
 
-    setStatus("loading");
-    const audioDataUrl = await fetchTtsAudioDataUrl(cleanText, lang);
-    const activeSlow = slowRef.current;
-    if (audioDataUrl) {
-      playViaElement(audioDataUrl, activeSlow ? SLOW_AUDIO_RATE : 1.0);
-      return;
-    }
-
-    const started = playViaSpeech(cleanText, activeSlow ? SLOW_SPEECH_RATE : 1.0);
-    if (!started) {
-      setStatus("idle");
-    }
+    isOwnerActiveRef.current = true;
+    await playSpeechOrAudio({
+      text: cleanText,
+      lang,
+      slow,
+      callbacks: {
+        onLoading: () => setStatus("loading"),
+        onStart: () => setStatus("playing"),
+        onEnd: () => {
+          isOwnerActiveRef.current = false;
+          setStatus("idle");
+        },
+      },
+    });
   }
 
   if (!cleanText) return null;

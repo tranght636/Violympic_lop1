@@ -26,7 +26,11 @@ import {
   EnglishSentenceEntry,
 } from "../data/englishSentencePack";
 import { shuffleArray } from "../data/defaultQuestions";
-import { fetchTtsAudioDataUrl } from "../utils/ttsClient";
+import {
+  playSpeechOrAudio,
+  setManagedAudioSlowMode,
+  stopManagedPlayback,
+} from "../utils/audioPlayback";
 
 const STORAGE_KEY_SENTENCE_MASTERED = "olympic_lop1_sentence_mastered_v1";
 
@@ -93,112 +97,53 @@ export function SentenceReviewScreen({
   // Audio state
   const [playingKey, setPlayingKey] = useState<string | null>(null);
   const [loadingKey, setLoadingKey] = useState<string | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const isAudioOwnerRef = useRef(false);
   const slowModeRef = useRef(slowMode);
   slowModeRef.current = slowMode;
 
   useEffect(() => {
     return () => {
-      stopAudio();
+      if (isAudioOwnerRef.current) {
+        isAudioOwnerRef.current = false;
+        stopManagedPlayback(false);
+      }
     };
   }, []);
 
   function stopAudio() {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-      audioRef.current = null;
-    }
-    utteranceRef.current = null;
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    isAudioOwnerRef.current = false;
+    stopManagedPlayback(true);
     setPlayingKey(null);
     setLoadingKey(null);
   }
 
-  function applyAudioRate(audio: HTMLAudioElement, rate: number) {
-    audio.defaultPlaybackRate = rate;
-    audio.playbackRate = rate;
-    audio.preservesPitch = true;
-  }
-
-  function playViaElement(src: string, key: string, rate: number) {
-    const audio = new Audio(src);
-    applyAudioRate(audio, rate);
-    audioRef.current = audio;
-    audio.onloadedmetadata = () => {
-      applyAudioRate(audio, slowModeRef.current ? 0.58 : 1.0);
-    };
-    audio.onplay = () => {
-      audio.playbackRate = slowModeRef.current ? 0.58 : 1.0;
-    };
-    audio.onended = () => {
-      audioRef.current = null;
-      setPlayingKey(null);
-    };
-    audio.onerror = () => {
-      audioRef.current = null;
-      setPlayingKey(null);
-    };
-    setLoadingKey(null);
-    setPlayingKey(key);
-    audio.play().catch(() => {
-      audioRef.current = null;
-      setPlayingKey(null);
-    });
-  }
-
-  function playViaSpeech(text: string, key: string, rate: number): boolean {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "en-US";
-      utter.rate = rate;
-      const voices = window.speechSynthesis.getVoices();
-      const enVoice = voices.find((v) => v.lang.toLowerCase().startsWith("en"));
-      if (enVoice) utter.voice = enVoice;
-      utter.onend = () => {
-        utteranceRef.current = null;
-        setPlayingKey(null);
-      };
-      utter.onerror = () => {
-        utteranceRef.current = null;
-        setPlayingKey(null);
-      };
-      utteranceRef.current = utter;
-      setLoadingKey(null);
-      setPlayingKey(key);
-      window.speechSynthesis.speak(utter);
-      return true;
-    } catch {
-      utteranceRef.current = null;
-      return false;
-    }
-  }
-
   async function handleSpeak(text: string, key: string) {
-    if (playingKey === key) {
+    if (playingKey === key || loadingKey === key) {
       stopAudio();
       return;
     }
-    stopAudio();
 
-    setLoadingKey(key);
-    const audioDataUrl = await fetchTtsAudioDataUrl(text, "en");
-    const activeSlow = slowModeRef.current;
-    if (audioDataUrl) {
-      playViaElement(audioDataUrl, key, activeSlow ? 0.58 : 1.0);
-      return;
-    }
-
-    const started = playViaSpeech(text, key, activeSlow ? 0.55 : 1.0);
-    if (!started) {
-      setLoadingKey(null);
-      setPlayingKey(null);
-    }
+    isAudioOwnerRef.current = true;
+    await playSpeechOrAudio({
+      text,
+      lang: "en",
+      slow: slowModeRef.current,
+      callbacks: {
+        onLoading: () => {
+          setPlayingKey(null);
+          setLoadingKey(key);
+        },
+        onStart: () => {
+          setLoadingKey(null);
+          setPlayingKey(key);
+        },
+        onEnd: () => {
+          isAudioOwnerRef.current = false;
+          setLoadingKey(null);
+          setPlayingKey(null);
+        },
+      },
+    });
   }
 
   const availableUnits = useMemo(() => {
@@ -535,9 +480,7 @@ export function SentenceReviewScreen({
                 const nextSlow = e.target.checked;
                 slowModeRef.current = nextSlow;
                 setSlowMode(nextSlow);
-                if (audioRef.current) {
-                  applyAudioRate(audioRef.current, nextSlow ? 0.58 : 1.0);
-                }
+                setManagedAudioSlowMode(nextSlow);
               }}
               className="h-4 w-4 rounded accent-teal-600"
             />

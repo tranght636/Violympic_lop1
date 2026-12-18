@@ -237,13 +237,66 @@ function parseRetryDelayMs(error: unknown): number {
   return 15 * 60 * 1000;
 }
 
+function ensurePlayableAudioDataUrl(base64Audio: string, rawMimeType?: string): string {
+  const mime = (rawMimeType || "audio/wav").trim();
+  const lower = mime.toLowerCase();
+  if (
+    lower.includes("mpeg") ||
+    lower.includes("mp3") ||
+    lower.includes("ogg") ||
+    lower.includes("webm") ||
+    lower.includes("aac") ||
+    lower.includes("mp4")
+  ) {
+    return `data:${mime};base64,${base64Audio}`;
+  }
+
+  const audioBytes = Buffer.from(base64Audio, "base64");
+  const hasRiffHeader =
+    audioBytes.length >= 12 &&
+    audioBytes.toString("ascii", 0, 4) === "RIFF" &&
+    audioBytes.toString("ascii", 8, 12) === "WAVE";
+
+  if (hasRiffHeader) {
+    return `data:audio/wav;base64,${base64Audio}`;
+  }
+
+  // Raw PCM (e.g. audio/l16 or audio/pcm): wrap in a standard 44-byte WAV header
+  const rateMatch = lower.match(/rate=(\d+)/);
+  const sampleRate = rateMatch && Number(rateMatch[1]) > 0 ? Number(rateMatch[1]) : 24000;
+  const numChannels = 1;
+  const bitsPerSample = 16;
+  const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+  const blockAlign = (numChannels * bitsPerSample) / 8;
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + audioBytes.length, 4);
+  header.write("WAVE", 8);
+  header.write("fmt ", 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(numChannels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bitsPerSample, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(audioBytes.length, 40);
+
+  const wavBuffer = Buffer.concat([header, audioBytes]);
+  return `data:audio/wav;base64,${wavBuffer.toString("base64")}`;
+}
+
 async function startServer() {
   const app = express();
   app.set("trust proxy", 1);
   app.use(express.json({ limit: "12mb" }));
 
   app.get("/api/auth/profiles", (_req, res) => {
-    return res.json({ profiles: listProfiles() });
+    return res.json({
+      profiles: listProfiles(),
+      ttsEnabled: Boolean(process.env.GEMINI_API_KEY),
+    });
   });
 
   app.post("/api/auth/register", (req, res) => {
@@ -349,6 +402,13 @@ async function startServer() {
         return res.json({ audioDataUrl: cached });
       }
 
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(503).json({
+          error: "Giọng đọc Gemini TTS chưa được cấu hình trên máy chủ.",
+          ttsUnavailable: true,
+        });
+      }
+
       if (Date.now() < ttsQuotaCooldownUntil) {
         return res.status(429).json({
           error: "Đã tạm hết lượt đọc Gemini TTS trong ngày. Đang dùng giọng đọc trên thiết bị.",
@@ -393,8 +453,10 @@ async function startServer() {
         return res.status(502).json({ error: "Không tạo được âm thanh từ Gemini TTS." });
       }
 
-      const mimeType = interaction.output_audio?.mime_type || "audio/wav";
-      const audioDataUrl = `data:${mimeType};base64,${base64Audio}`;
+      const audioDataUrl = ensurePlayableAudioDataUrl(
+        base64Audio,
+        interaction.output_audio?.mime_type
+      );
       if (ttsAudioCache.size >= MAX_TTS_CACHE) {
         const firstKey = ttsAudioCache.keys().next().value;
         if (firstKey) ttsAudioCache.delete(firstKey);

@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Gauge, Loader2, Square, Volume2 } from "lucide-react";
-import { fetchTtsAudioDataUrl } from "../utils/ttsClient";
+import {
+  playSpeechOrAudio,
+  setManagedAudioSlowMode,
+  stopManagedPlayback,
+} from "../utils/audioPlayback";
 
 interface QuestionAudioPlayerProps {
   audioText?: string;
@@ -12,9 +16,6 @@ interface QuestionAudioPlayerProps {
   slowMode?: boolean;
   onSlowModeChange?: (value: boolean) => void;
 }
-
-const SLOW_AUDIO_RATE = 0.58;
-const SLOW_SPEECH_RATE = 0.55;
 
 export function QuestionAudioPlayer({
   audioText,
@@ -30,8 +31,7 @@ export function QuestionAudioPlayer({
   const [internalSlowMode, setInternalSlowMode] = useState(false);
   const [playCount, setPlayCount] = useState(0);
   const [errorNote, setErrorNote] = useState("");
-  const audioElRef = useRef<HTMLAudioElement | null>(null);
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const isOwnerActiveRef = useRef(false);
 
   const slowMode =
     controlledSlowMode !== undefined ? controlledSlowMode : internalSlowMode;
@@ -43,7 +43,10 @@ export function QuestionAudioPlayer({
 
   useEffect(() => {
     return () => {
-      stopPlayback();
+      if (isOwnerActiveRef.current) {
+        isOwnerActiveRef.current = false;
+        stopManagedPlayback(false);
+      }
     };
   }, [cleanText, cleanUrl]);
 
@@ -55,124 +58,40 @@ export function QuestionAudioPlayer({
   }
 
   function stopPlayback() {
-    if (audioElRef.current) {
-      audioElRef.current.pause();
-      audioElRef.current.currentTime = 0;
-      audioElRef.current = null;
-    }
-    utteranceRef.current = null;
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    isOwnerActiveRef.current = false;
+    stopManagedPlayback(true);
     setStatus("idle");
-  }
-
-  function applyAudioRate(audio: HTMLAudioElement, rate: number) {
-    audio.defaultPlaybackRate = rate;
-    audio.playbackRate = rate;
-    audio.preservesPitch = true;
-  }
-
-  function playViaAudioElement(src: string, useSlow: boolean) {
-    const audio = new Audio(src);
-    const rate = useSlow ? SLOW_AUDIO_RATE : 1.0;
-    applyAudioRate(audio, rate);
-    audioElRef.current = audio;
-
-    audio.onloadedmetadata = () => {
-      applyAudioRate(audio, slowModeRef.current ? SLOW_AUDIO_RATE : 1.0);
-    };
-    audio.onplay = () => {
-      audio.playbackRate = slowModeRef.current ? SLOW_AUDIO_RATE : 1.0;
-    };
-    audio.onended = () => {
-      audioElRef.current = null;
-      setStatus("idle");
-    };
-    audio.onerror = () => {
-      audioElRef.current = null;
-      setStatus("idle");
-      setErrorNote("Không phát được tệp âm thanh.");
-    };
-
-    setStatus("playing");
-    setPlayCount((c) => c + 1);
-    audio.play().catch(() => {
-      audioElRef.current = null;
-      setStatus("idle");
-      setErrorNote("Trình duyệt đang chặn tự phát, bé hãy bấm nút Nghe lại nhé.");
-    });
-  }
-
-  function playViaSpeechSynthesis(
-    text: string,
-    lang: "vi" | "en",
-    useSlow: boolean
-  ): boolean {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      return false;
-    }
-
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = lang === "en" ? "en-US" : "vi-VN";
-      utterance.rate = useSlow ? SLOW_SPEECH_RATE : 1.0;
-
-      const voices = window.speechSynthesis.getVoices();
-      const targetPrefix = lang === "en" ? "en" : "vi";
-      const matchedVoice = voices.find((v) =>
-        v.lang.toLowerCase().startsWith(targetPrefix)
-      );
-      if (matchedVoice) {
-        utterance.voice = matchedVoice;
-      }
-
-      utterance.onend = () => {
-        utteranceRef.current = null;
-        setStatus("idle");
-      };
-      utterance.onerror = () => {
-        utteranceRef.current = null;
-        setStatus("idle");
-      };
-
-      utteranceRef.current = utterance;
-      setStatus("playing");
-      setPlayCount((c) => c + 1);
-      window.speechSynthesis.speak(utterance);
-      return true;
-    } catch {
-      utteranceRef.current = null;
-      return false;
-    }
   }
 
   async function startPlayback(useSlow: boolean) {
     if (status === "loading") return;
+    if (!cleanText && !cleanUrl) return;
 
     setErrorNote("");
+    isOwnerActiveRef.current = true;
 
-    if (cleanUrl) {
-      playViaAudioElement(cleanUrl, useSlow);
-      return;
-    }
-
-    if (!cleanText) return;
-
-    setStatus("loading");
-    const audioDataUrl = await fetchTtsAudioDataUrl(cleanText, audioLang);
-    const activeSlow = slowModeRef.current;
-    if (audioDataUrl) {
-      playViaAudioElement(audioDataUrl, activeSlow);
-      return;
-    }
-
-    const started = playViaSpeechSynthesis(cleanText, audioLang, activeSlow);
-    if (!started) {
-      setStatus("idle");
-      setErrorNote("Thiết bị chưa hỗ trợ phát giọng đọc cho câu này.");
-    }
+    await playSpeechOrAudio({
+      text: cleanText,
+      lang: audioLang,
+      audioUrl: cleanUrl,
+      slow: useSlow,
+      callbacks: {
+        onLoading: () => {
+          setStatus("loading");
+        },
+        onStart: () => {
+          setStatus("playing");
+          setPlayCount((c) => c + 1);
+        },
+        onEnd: () => {
+          isOwnerActiveRef.current = false;
+          setStatus("idle");
+        },
+        onError: (message) => {
+          setErrorNote(message);
+        },
+      },
+    });
   }
 
   async function handlePlay() {
@@ -187,24 +106,17 @@ export function QuestionAudioPlayer({
     const nextSlow = !slowMode;
     slowModeRef.current = nextSlow;
     setSlowMode(nextSlow);
+    setManagedAudioSlowMode(nextSlow);
 
     if (nextSlow) {
       if (status === "playing") {
-        if (audioElRef.current) {
-          applyAudioRate(audioElRef.current, SLOW_AUDIO_RATE);
-          return;
-        }
         stopPlayback();
       }
       if (status !== "loading") {
         await startPlayback(true);
       }
     } else if (status === "playing") {
-      if (audioElRef.current) {
-        applyAudioRate(audioElRef.current, 1.0);
-      } else {
-        stopPlayback();
-      }
+      stopPlayback();
     }
   }
 
