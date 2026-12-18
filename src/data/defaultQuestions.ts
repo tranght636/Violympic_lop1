@@ -40,7 +40,7 @@ export interface SubjectMeta {
 export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
   math: {
     id: "math",
-    title: "Toán Olympic",
+    title: "Toán Violympic",
     shortTitle: "Toán",
     description: "Cộng trừ vui, đếm hình, so sánh và tự luận điền số",
     icon: "🔢",
@@ -51,7 +51,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
   },
   vietnamese: {
     id: "vietnamese",
-    title: "Tiếng Việt Olympic",
+    title: "Tiếng Việt Violympic",
     shortTitle: "Tiếng Việt",
     description: "Điền vần, chính tả, nghe hiểu và ghép từ ý nghĩa",
     icon: "📚",
@@ -3865,6 +3865,25 @@ export function saveQuestionBank(bank: QuestionBank): void {
 
 const STORAGE_KEY_OLYMPIC_SAMPLE_30 = "olympic_grade1_sample_math_30_v1";
 const STORAGE_KEY_LESSON_EXERCISES = "olympic_grade1_lesson_exercises_v1";
+const STORAGE_KEY_SAMPLE_MOCK_EXAMS = "violympic_grade1_sample_mock_exams_v1";
+
+export type SampleMockSubject = "math" | "vietnamese";
+
+export interface SampleMockExam {
+  id: string;
+  subject: SampleMockSubject;
+  title: string;
+  questions: Question[];
+  isBuiltin?: boolean;
+  createdAt: string;
+}
+
+export const BUILTIN_SAMPLE_MATH_ID = "builtin-sample-math-1";
+export const BUILTIN_SAMPLE_VIETNAMESE_ID = "builtin-sample-vietnamese-1";
+
+export function cloneQuestionItem(q: Question): Question {
+  return JSON.parse(JSON.stringify(q)) as Question;
+}
 
 export function loadOlympicSampleMathQuestions(): Question[] {
   try {
@@ -3878,7 +3897,7 @@ export function loadOlympicSampleMathQuestions(): Question[] {
   } catch {
     // Fallback to default sample exam
   }
-  return OLYMPIC_SAMPLE_MATH_30.map((q) => ({ ...q, options: [...q.options] as [string, string, string, string] }));
+  return OLYMPIC_SAMPLE_MATH_30.map(cloneQuestionItem);
 }
 
 export function saveOlympicSampleMathQuestions(questions: Question[]): void {
@@ -3891,6 +3910,117 @@ export function saveOlympicSampleMathQuestions(questions: Question[]): void {
 
 export function resetOlympicSampleMathQuestions(): void {
   try {
+    localStorage.removeItem(STORAGE_KEY_OLYMPIC_SAMPLE_30);
+  } catch {
+    // Ignore
+  }
+}
+
+export function buildSampleMockQuestionsFromBank(
+  bank: QuestionBank,
+  subject: SampleMockSubject,
+  targetCount: number = QUESTIONS_PER_EXAM
+): Question[] {
+  const source = bank[subject];
+  if (!source || source.length === 0) return [];
+  const result: Question[] = [];
+  let roundPool = shuffleArray(source);
+  let cursor = 0;
+  while (result.length < targetCount) {
+    if (cursor >= roundPool.length) {
+      roundPool = shuffleArray(source);
+      cursor = 0;
+    }
+    result.push(cloneQuestionItem(roundPool[cursor]));
+    cursor++;
+  }
+  return result;
+}
+
+function getDefaultSampleVietnameseQuestions(bank?: QuestionBank): Question[] {
+  const baseSource =
+    DEFAULT_QUESTION_BANK.vietnamese.length > 0
+      ? DEFAULT_QUESTION_BANK.vietnamese
+      : bank?.vietnamese ?? [];
+  if (baseSource.length === 0) return [];
+  const result: Question[] = [];
+  for (let i = 0; i < QUESTIONS_PER_EXAM; i++) {
+    result.push(cloneQuestionItem(baseSource[i % baseSource.length]));
+  }
+  return result;
+}
+
+export function loadSampleMockExams(bank?: QuestionBank): SampleMockExam[] {
+  const defaultMath: SampleMockExam = {
+    id: BUILTIN_SAMPLE_MATH_ID,
+    subject: "math",
+    title: "Đề Mẫu Chuẩn 1",
+    questions: loadOlympicSampleMathQuestions(),
+    isBuiltin: true,
+    createdAt: "2025-01-01T00:00:00.000Z",
+  };
+  const defaultVietnamese: SampleMockExam = {
+    id: BUILTIN_SAMPLE_VIETNAMESE_ID,
+    subject: "vietnamese",
+    title: "Đề Mẫu Chuẩn 1",
+    questions: getDefaultSampleVietnameseQuestions(bank),
+    isBuiltin: true,
+    createdAt: "2025-01-01T00:00:00.000Z",
+  };
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_SAMPLE_MOCK_EXAMS);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const valid = parsed.filter(
+          (item): item is SampleMockExam =>
+            Boolean(item) &&
+            typeof item.id === "string" &&
+            (item.subject === "math" || item.subject === "vietnamese") &&
+            typeof item.title === "string" &&
+            Array.isArray(item.questions) &&
+            item.questions.length > 0
+        );
+
+        const mathOverride = valid.find((item) => item.id === BUILTIN_SAMPLE_MATH_ID);
+        const viOverride = valid.find((item) => item.id === BUILTIN_SAMPLE_VIETNAMESE_ID);
+        const customList = valid
+          .filter(
+            (item) =>
+              item.id !== BUILTIN_SAMPLE_MATH_ID && item.id !== BUILTIN_SAMPLE_VIETNAMESE_ID
+          )
+          .map((item) => ({ ...item, isBuiltin: false }));
+
+        return [
+          mathOverride ? { ...mathOverride, isBuiltin: true } : defaultMath,
+          viOverride ? { ...viOverride, isBuiltin: true } : defaultVietnamese,
+          ...customList,
+        ];
+      }
+    }
+  } catch {
+    // Fallback to defaults
+  }
+
+  return [defaultMath, defaultVietnamese];
+}
+
+export function saveSampleMockExams(exams: SampleMockExam[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY_SAMPLE_MOCK_EXAMS, JSON.stringify(exams));
+    const builtinMath = exams.find((item) => item.id === BUILTIN_SAMPLE_MATH_ID);
+    if (builtinMath) {
+      saveOlympicSampleMathQuestions(builtinMath.questions);
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function resetSampleMockExams(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY_SAMPLE_MOCK_EXAMS);
     localStorage.removeItem(STORAGE_KEY_OLYMPIC_SAMPLE_30);
   } catch {
     // Ignore

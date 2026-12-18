@@ -249,7 +249,7 @@ export function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
             🏆
           </div>
           <p className="text-xs font-extrabold tracking-wide text-sky-700 uppercase">
-            Olympic Lớp 1
+            Violympic Lớp 1
           </p>
           <h1 className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
             Chọn hoặc nhập tên để vào học

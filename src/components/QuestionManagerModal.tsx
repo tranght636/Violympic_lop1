@@ -560,7 +560,7 @@ export function QuestionManagerModal({
     setGeminiStatus(
       uploadedImageBase64
         ? "Đang đọc hình ảnh và trích xuất câu hỏi..."
-        : "Đang sáng tạo câu hỏi Olympic lớp 1..."
+        : "Đang sáng tạo câu hỏi Violympic lớp 1..."
     );
 
     try {

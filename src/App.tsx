@@ -13,6 +13,7 @@ import {
 } from "./components/QuestionManagerModal";
 import { QuizScreen } from "./components/QuizScreen";
 import { ResultScreen } from "./components/ResultScreen";
+import { SampleMockExamModal } from "./components/SampleMockExamModal";
 import { SentenceReviewScreen } from "./components/SentenceReviewScreen";
 import { VietnameseLearnScreen } from "./components/VietnameseLearnScreen";
 import { VocabReviewScreen } from "./components/VocabReviewScreen";
@@ -22,22 +23,24 @@ import {
   EXAM_DURATION_SECONDS,
   generateExamQuestions,
   generateLessonExerciseQuestions,
-  generateOlympicSampleMathQuestions,
   generateSentenceQuizQuestions,
   generateTermExamQuestions,
   generateVocabQuizQuestions,
   getMedalForScore,
   isQuestionAnswerCorrect,
   loadExamHistory,
-  loadOlympicSampleMathQuestions,
   loadQuestionBank,
+  loadSampleMockExams,
   prepareExamQuestion,
   resetCustomLessonExercises,
   resetOlympicSampleMathQuestions,
+  resetSampleMockExams,
+  SampleMockExam,
+  SampleMockSubject,
   saveCustomLessonExercise,
   saveExamHistory,
-  saveOlympicSampleMathQuestions,
   saveQuestionBank,
+  saveSampleMockExams,
   SUBJECT_META,
 } from "./data/defaultQuestions";
 import { EXAM_TERM_META } from "./data/curriculumQuizPack";
@@ -131,7 +134,7 @@ export default function App() {
     "home" | "mathLearn" | "vietnameseLearn"
   >("home");
   const [activeQuizTitle, setActiveQuizTitle] = useState<string | null>(null);
-  const [activeOlympicSampleMath, setActiveOlympicSampleMath] = useState(false);
+  const [activeSampleExamId, setActiveSampleExamId] = useState<string | null>(null);
   const [hasModifiedActiveQuiz, setHasModifiedActiveQuiz] = useState(false);
   const [hardVocabWords, setHardVocabWords] = useState<string[]>(() => loadHardVocabWords());
   const [vocabInitialOnlyHard, setVocabInitialOnlyHard] = useState(false);
@@ -142,6 +145,20 @@ export default function App() {
   const [liveEditTarget, setLiveEditTarget] = useState<DirectQuestionEditTarget | null>(null);
   const [isInlineEditing, setIsInlineEditing] = useState(false);
   const liveEditRequestIdRef = useRef(0);
+
+  // Sample 30-question mock exams (Toán Violympic & Tiếng Việt Violympic)
+  const [sampleMockExams, setSampleMockExams] = useState<SampleMockExam[]>(() =>
+    loadSampleMockExams(questionBank)
+  );
+  const [sampleComposer, setSampleComposer] = useState<{
+    isOpen: boolean;
+    subject: SampleMockSubject;
+    editingExam?: SampleMockExam | null;
+  }>({
+    isOpen: false,
+    subject: "math",
+    editingExam: null,
+  });
 
   // Custom paper exam bank & composer modal state
   const [customPaperExams, setCustomPaperExams] = useState<PaperExamDefinition[]>(() =>
@@ -256,7 +273,7 @@ export default function App() {
     setActiveLessonExercise(null);
     setActiveTermExam(null);
     setActiveQuizTitle(null);
-    setActiveOlympicSampleMath(false);
+    setActiveSampleExamId(null);
     setHasModifiedActiveQuiz(false);
     const generated = generateExamQuestions(questionBank, subject);
     setQuizSessionId((id) => id + 1);
@@ -269,7 +286,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function startOlympicSampleMathQuiz() {
+  function startSampleMockExam(exam: SampleMockExam) {
     playSound("click", soundEnabled);
     if (autoNextTimerRef.current !== null) {
       window.clearTimeout(autoNextTimerRef.current);
@@ -282,18 +299,72 @@ export default function App() {
     setActiveSentenceCoverAll(false);
     setActiveLessonExercise(null);
     setActiveTermExam(null);
-    setActiveOlympicSampleMath(true);
+    setActiveSampleExamId(exam.id);
     setHasModifiedActiveQuiz(false);
-    setActiveQuizTitle("Toán Olympic · Đề Mẫu Chuẩn (30 Câu - 30 Phút)");
-    const generated = generateOlympicSampleMathQuestions();
+    setActiveQuizTitle(
+      `${SUBJECT_META[exam.subject].title} · ${exam.title} (${exam.questions.length} Câu - 30 Phút)`
+    );
+    const generated = exam.questions.map(prepareExamQuestion);
     setQuizSessionId((id) => id + 1);
-    setCurrentSubject("math");
+    setCurrentSubject(exam.subject);
     setQuizQuestions(generated);
     setUserAnswers(new Array(generated.length).fill(null));
     setCurrentIndex(0);
     setTimeRemaining(EXAM_DURATION_SECONDS);
     setScreen("quiz");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleOpenSampleExamComposer(
+    subject: SampleMockSubject,
+    editingExam?: SampleMockExam
+  ) {
+    if (!isAdmin) return;
+    playSound("click", soundEnabled);
+    setSampleComposer({
+      isOpen: true,
+      subject,
+      editingExam: editingExam ?? null,
+    });
+  }
+
+  function handleSaveSampleMockExam(exam: SampleMockExam, openAfterSave: boolean) {
+    setSampleMockExams((prev) => {
+      const exists = prev.some((item) => item.id === exam.id);
+      const next = exists
+        ? prev.map((item) => (item.id === exam.id ? exam : item))
+        : [...prev, exam];
+      saveSampleMockExams(next);
+      return next;
+    });
+    setSampleComposer((prev) => ({ ...prev, isOpen: false, editingExam: null }));
+    if (openAfterSave) {
+      startSampleMockExam(exam);
+    }
+  }
+
+  function handleDeleteSampleMockExam(exam: SampleMockExam) {
+    if (!isAdmin || exam.isBuiltin) return;
+    playSound("click", soundEnabled);
+    setConfirmModal({
+      isOpen: true,
+      title: `Xóa "${exam.title}"?`,
+      message: `Đề thi thử mẫu chuẩn môn ${SUBJECT_META[exam.subject].title} này sẽ bị xóa khỏi danh sách.`,
+      cancelLabel: "Giữ lại",
+      confirmLabel: "Xóa đề",
+      confirmTone: "danger",
+      onConfirm: () => {
+        setSampleMockExams((prev) => {
+          const next = prev.filter((item) => item.id !== exam.id);
+          saveSampleMockExams(next);
+          return next;
+        });
+        if (activeSampleExamId === exam.id) {
+          setActiveSampleExamId(null);
+        }
+        setConfirmModal((m) => ({ ...m, isOpen: false }));
+      },
+    });
   }
 
   function getResolvedPaperLastScores(): Record<string, PaperLastScoreEntry> {
@@ -359,7 +430,7 @@ export default function App() {
     setActiveSentenceIds(null);
     setActiveSentenceCoverAll(false);
     setActiveLessonExercise(null);
-    setActiveOlympicSampleMath(false);
+    setActiveSampleExamId(null);
     setHasModifiedActiveQuiz(false);
     setActiveTermExam({ subject, term });
     const termSubjectLabel =
@@ -543,7 +614,7 @@ export default function App() {
     setActiveSentenceIds(null);
     setActiveSentenceCoverAll(false);
     setActiveTermExam(null);
-    setActiveOlympicSampleMath(false);
+    setActiveSampleExamId(null);
     setHasModifiedActiveQuiz(false);
     setActiveLessonExercise({ lessonId, title: lessonTitle, subject });
     setActiveQuizTitle(`Bài tập: ${lessonTitle}`);
@@ -570,7 +641,7 @@ export default function App() {
     setActiveSentenceCoverAll(false);
     setActiveLessonExercise(null);
     setActiveTermExam(null);
-    setActiveOlympicSampleMath(false);
+    setActiveSampleExamId(null);
     setHasModifiedActiveQuiz(false);
     setActiveQuizTitle("Tiếng Anh · Ôn tập từ vựng");
     setActiveVocabWords(words);
@@ -597,7 +668,7 @@ export default function App() {
     setActiveVocabCoverAll(false);
     setActiveLessonExercise(null);
     setActiveTermExam(null);
-    setActiveOlympicSampleMath(false);
+    setActiveSampleExamId(null);
     setHasModifiedActiveQuiz(false);
     setActiveQuizTitle("Tiếng Anh · Ôn tập mẫu câu");
     setActiveSentenceIds(entries.map((e) => e.id));
@@ -733,6 +804,8 @@ export default function App() {
     setManagerOpen(false);
     setLiveEditTarget(null);
     setPaperComposer((prev) => ({ ...prev, isOpen: false }));
+    setSampleComposer((prev) => ({ ...prev, isOpen: false, editingExam: null }));
+    setActiveSampleExamId(null);
     setActivePaperExam(null);
     setQuizQuestions([]);
     setUserAnswers([]);
@@ -877,8 +950,16 @@ export default function App() {
         setHasModifiedActiveQuiz(true);
         setIsInlineEditing(false);
 
-        if (activeOlympicSampleMath) {
-          saveOlympicSampleMathQuestions(nextQuizQuestions);
+        if (activeSampleExamId) {
+          setSampleMockExams((prev) => {
+            const next = prev.map((item) =>
+              item.id === activeSampleExamId
+                ? { ...item, questions: nextQuizQuestions }
+                : item
+            );
+            saveSampleMockExams(next);
+            return next;
+          });
         }
         if (activeLessonExercise) {
           saveCustomLessonExercise(activeLessonExercise.lessonId, nextQuizQuestions);
@@ -922,8 +1003,16 @@ export default function App() {
     setQuizQuestions(nextQuizQuestions);
     setHasModifiedActiveQuiz(true);
 
-    if (activeOlympicSampleMath) {
-      saveOlympicSampleMathQuestions(nextQuizQuestions);
+    if (activeSampleExamId) {
+      setSampleMockExams((prev) => {
+        const next = prev.map((item) =>
+          item.id === activeSampleExamId
+            ? { ...item, questions: nextQuizQuestions }
+            : item
+        );
+        saveSampleMockExams(next);
+        return next;
+      });
     }
     if (activeLessonExercise) {
       saveCustomLessonExercise(activeLessonExercise.lessonId, nextQuizQuestions);
@@ -998,8 +1087,16 @@ export default function App() {
       setCurrentIndex(insertIdx);
       setHasModifiedActiveQuiz(true);
 
-      if (activeOlympicSampleMath) {
-        saveOlympicSampleMathQuestions(nextQuizQuestions);
+      if (activeSampleExamId) {
+        setSampleMockExams((prev) => {
+          const next = prev.map((item) =>
+            item.id === activeSampleExamId
+              ? { ...item, questions: nextQuizQuestions }
+              : item
+          );
+          saveSampleMockExams(next);
+          return next;
+        });
       }
       if (activeLessonExercise) {
         saveCustomLessonExercise(activeLessonExercise.lessonId, nextQuizQuestions);
@@ -1050,13 +1147,25 @@ export default function App() {
       return nextBank;
     });
 
-    if (subject === "math" && prevItem) {
-      const sampleList = loadOlympicSampleMathQuestions();
-      const sampleIdx = sampleList.findIndex((item) => item.q === prevItem.q);
-      if (sampleIdx >= 0) {
-        sampleList[sampleIdx] = question;
-        saveOlympicSampleMathQuestions(sampleList);
-      }
+    if ((subject === "math" || subject === "vietnamese") && prevItem) {
+      setSampleMockExams((prev) => {
+        let updatedAny = false;
+        const next = prev.map((exam) => {
+          if (exam.subject !== subject) return exam;
+          const idx = exam.questions.findIndex((item) => item.q === prevItem.q);
+          if (idx < 0) return exam;
+          updatedAny = true;
+          return {
+            ...exam,
+            questions: exam.questions.map((item, i) => (i === idx ? question : item)),
+          };
+        });
+        if (updatedAny) {
+          saveSampleMockExams(next);
+          return next;
+        }
+        return prev;
+      });
     }
   }
 
@@ -1089,14 +1198,24 @@ export default function App() {
           saveQuestionBank(nextBank);
           return nextBank;
         });
-        if (subject === "math" && targetToRemove) {
-          const sampleList = loadOlympicSampleMathQuestions();
-          if (sampleList.length > 1) {
-            const filtered = sampleList.filter((item) => item.q !== targetToRemove.q);
-            if (filtered.length !== sampleList.length && filtered.length > 0) {
-              saveOlympicSampleMathQuestions(filtered);
+        if ((subject === "math" || subject === "vietnamese") && targetToRemove) {
+          setSampleMockExams((prev) => {
+            let updatedAny = false;
+            const next = prev.map((exam) => {
+              if (exam.subject !== subject || exam.questions.length <= 1) return exam;
+              const filtered = exam.questions.filter((item) => item.q !== targetToRemove.q);
+              if (filtered.length !== exam.questions.length && filtered.length > 0) {
+                updatedAny = true;
+                return { ...exam, questions: filtered };
+              }
+              return exam;
+            });
+            if (updatedAny) {
+              saveSampleMockExams(next);
+              return next;
             }
-          }
+            return prev;
+          });
         }
         setConfirmModal((m) => ({ ...m, isOpen: false }));
       },
@@ -1117,6 +1236,8 @@ export default function App() {
         setQuestionBank(fresh);
         saveQuestionBank(fresh);
         resetOlympicSampleMathQuestions();
+        resetSampleMockExams();
+        setSampleMockExams(loadSampleMockExams(fresh));
         resetCustomLessonExercises();
         setConfirmModal((m) => ({ ...m, isOpen: false }));
       },
@@ -1185,7 +1306,7 @@ export default function App() {
             onClick={() => navigateSafely("home")}
             className="text-base font-black tracking-tight text-sky-700 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-sky-600 sm:text-xl"
           >
-            Olympic Lớp 1
+            Violympic Lớp 1
           </button>
 
           {/* Zone 2: Clean Single-line Nav Links (Desktop & Tablet >= sm) */}
@@ -1326,8 +1447,11 @@ export default function App() {
             isAdmin={isAdmin}
             questionBank={questionBank}
             history={history}
+            sampleMockExams={sampleMockExams}
             onStartQuiz={startQuiz}
-            onStartOlympicSampleMath={startOlympicSampleMathQuiz}
+            onStartSampleMockExam={startSampleMockExam}
+            onOpenSampleExamComposer={isAdmin ? handleOpenSampleExamComposer : undefined}
+            onDeleteSampleMockExam={isAdmin ? handleDeleteSampleMockExam : undefined}
             onStartTermQuiz={(subject, term) => startTermExam(subject, term, "home")}
             onOpenManager={handleOpenManager}
             onOpenHistory={() => {
@@ -1558,8 +1682,15 @@ export default function App() {
             userAnswers={userAnswers}
             timeUsedSeconds={timeUsedSeconds}
             onRetry={() => {
-              if (activeOlympicSampleMath) {
-                startOlympicSampleMathQuiz();
+              if (activeSampleExamId) {
+                const matchedSample = sampleMockExams.find(
+                  (item) => item.id === activeSampleExamId
+                );
+                if (matchedSample) {
+                  startSampleMockExam(matchedSample);
+                } else {
+                  startQuiz(currentSubject);
+                }
               } else if (activeLessonExercise) {
                 startLessonExercise(
                   activeLessonExercise.subject,
@@ -1626,7 +1757,7 @@ export default function App() {
 
       {/* Quiet Footer */}
       <footer className="border-t border-slate-200 bg-white px-4 py-4 text-center text-xs font-semibold text-slate-500">
-        Olympic Lớp 1 · Sân chơi rèn luyện tư duy Toán, Tiếng Việt và Tiếng Anh
+        Violympic Lớp 1 · Sân chơi rèn luyện tư duy Toán, Tiếng Việt và Tiếng Anh
       </footer>
 
       {/* Modals */}
@@ -1677,6 +1808,22 @@ export default function App() {
           }}
           onDeleteExam={handleRequestDeleteCustomPaperExam}
           onResetBuiltinExam={handleResetBuiltinPaperExam}
+          onPlayClickSound={() => playSound("click", soundEnabled)}
+        />
+      )}
+
+      {isAdmin && (
+        <SampleMockExamModal
+          isOpen={sampleComposer.isOpen}
+          initialSubject={sampleComposer.subject}
+          editingExam={sampleComposer.editingExam}
+          existingExams={sampleMockExams}
+          questionBank={questionBank}
+          onClose={() => {
+            playSound("click", soundEnabled);
+            setSampleComposer((prev) => ({ ...prev, isOpen: false, editingExam: null }));
+          }}
+          onSaveExam={handleSaveSampleMockExam}
           onPlayClickSound={() => playSound("click", soundEnabled)}
         />
       )}

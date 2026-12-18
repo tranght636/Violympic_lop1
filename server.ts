@@ -163,8 +163,8 @@ function requireAdmin(req: AuthenticatedRequest, res: Response, next: NextFuncti
 }
 
 const SUBJECT_NAMES: Record<string, string> = {
-  math: "Toán Olympic lớp 1",
-  vietnamese: "Tiếng Việt Olympic lớp 1",
+  math: "Toán Violympic lớp 1",
+  vietnamese: "Tiếng Việt Violympic lớp 1",
   english: "Tiếng Anh thiếu nhi lớp 1 (từ vựng cơ bản, màu sắc, con vật, số đếm, giao tiếp chào hỏi)",
 };
 
@@ -443,7 +443,7 @@ async function startServer() {
 
       const subjectName = SUBJECT_NAMES[subject];
 
-      let instructionText = `Bạn là giáo viên tiểu học giỏi chuyên ra đề thi Olympic cho học sinh lớp 1 tại Việt Nam.
+      let instructionText = `Bạn là giáo viên tiểu học giỏi chuyên ra đề thi Violympic cho học sinh lớp 1 tại Việt Nam.
 Môn học hiện tại: ${subjectName}.
 `;
 
@@ -453,8 +453,8 @@ Môn học hiện tại: ${subjectName}.
           instructionText += `Ghi chú thêm của phụ huynh: ${cleanTopic}\n`;
         }
       } else {
-        instructionText += `Hãy tạo 1 câu hỏi trắc nghiệm Olympic lớp 1 thật hay, sáng tạo và phù hợp độ tuổi 6-7 tuổi.
-Chủ đề mong muốn: ${cleanTopic || "Ngẫu nhiên theo chương trình Olympic lớp 1"}.\n`;
+        instructionText += `Hãy tạo 1 câu hỏi trắc nghiệm Violympic lớp 1 thật hay, sáng tạo và phù hợp độ tuổi 6-7 tuổi.
+Chủ đề mong muốn: ${cleanTopic || "Ngẫu nhiên theo chương trình Violympic lớp 1"}.\n`;
       }
 
       instructionText += `Lưu ý:
