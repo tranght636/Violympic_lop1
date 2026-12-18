@@ -1,0 +1,6 @@
+{
+  "name": "Olympic Lớp 1 - Bé Vui Học Tập",
+  "description": "Ứng dụng luyện thi Olympic lớp 1 vui nhộn với các môn Toán Tư Duy, Tiếng Việt, Tiếng Anh, Đố Vui Logic và trình tạo câu hỏi thông minh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thi Thử Olympic Lớp 1 - Bé Vui Học Tập</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font chữ thân thiện cho trẻ em (Nunito & Quicksand) -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tải thư viện Canvas Confetti cho hiệu ứng pháo giấy -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 2px, transparent 2px);
+            background-size: 32px 32px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Hiệu ứng nút bấm nổi 3D vui nhộn */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        /* Nút chọn môn học */
+        .subject-card {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+        .subject-card:hover {
+            transform: translateY(-6px) scale(1.02);
+        }
+
+        /* Hiệu ứng rung nhẹ khi cần chú ý */
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-bounce-gentle {
+            animation: bounce-gentle 2s infinite ease-in-out;
+        }
+
+        /* Hiệu ứng phóng to khi xuất hiện */
+        @keyframes pop-in {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-pop-in {
+            animation: pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Tùy chỉnh thanh cuộn cho dễ nhìn */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0f2fe;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- Thanh điều hướng phía trên (Header) -->
+    <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-30 border-b-4 border-sky-200">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <!-- Logo / Nút về trang chủ -->
+            <button onclick="confirmGoHome()" class="flex items-center gap-2 text-left group focus:outline-none">
+                <span class="text-3xl sm:text-4xl group-hover:rotate-12 transition-transform">🏆</span>
+                <div>
+                    <h1 class="text-lg sm:text-2xl font-black text-sky-600 leading-tight">Olympic Lớp 1</h1>
+                    <p class="text-xs sm:text-sm font-bold text-slate-400 hidden sm:block">Sân chơi trí tuệ cho bé</p>
+                </div>
+            </button>
+
+            <!-- Khu vực điều khiển bên phải: Âm thanh & Nút Trang chủ -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btn-sound" onclick="toggleSound()" class="p-2.5 sm:px-4 sm:py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-700 font-bold flex items-center gap-1.5 border-2 border-amber-300 transition-colors" title="Bật/Tắt âm thanh">
+                    <span id="sound-icon" class="text-xl">🔊</span>
+                    <span id="sound-text" class="hidden sm:inline text-sm">Âm thanh: Bật</span>
+                </button>
+                
+                <button id="btn-home-nav" onclick="confirmGoHome()" class="hidden p-2.5 sm:px-4 sm:py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold items-center gap-1.5 border-2 border-slate-300 transition-colors">
+                    <span class="text-xl">🏠</span>
+                    <span class="hidden sm:inline text-sm">Chọn môn</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6">
+        <div class="max-w-4xl w-full">
+
+            <!-- MÀN HÌNH 1: CHỌN MÔN THI (TRANG CHỦ) -->
+            <section id="screen-home" class="animate-pop-in">
+                <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-sky-200 text-center">
+                    <div class="inline-block bg-amber-100 text-amber-800 font-extrabold px-4 py-1.5 rounded-full text-sm sm:text-base mb-3 border-2 border-amber-300">
+                        ✨ Chào mừng các nhà vô địch nhí! ✨
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl font-black text-slate-800 mb-3">
+                        Bé muốn thử sức môn nào hôm nay?
+                    </h2>
+                    <p class="text-slate-500 font-semibold text-base sm:text-lg mb-8 max-w-xl mx-auto">
+                        Mỗi bài thi gồm <span class="text-sky-600 font-extrabold">10 câu hỏi</span> vui nhộn với nhiều hình ảnh sinh động. Chọn một môn bên dưới để bắt đầu nhé!
+                    </p>
+
+                    <!-- Lưới lựa chọn chủ đề -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 text-left">
+                        
+                        <!-- Môn 1: Toán Tư Duy -->
+                        <div class="subject-card btn-3d bg-gradient-to-br from-sky-400 to-blue-500 text-white rounded-3xl border-4 border-sky-200 flex flex-col justify-between overflow-hidden">
+                            <button onclick="startQuiz('math')" class="p-6 pb-4 flex items-center gap-4 text-left w-full focus:outline-none">
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white/25 rounded-2xl flex items-center justify-center text-4xl sm:text-5xl shrink-0">
+                                    🔢
+                                </div>
+                                <div>
+                                    <h3 class="text-xl sm:text-2xl font-black mb-1">Toán Tư Duy</h3>
+                                    <p class="text-sky-100 font-semibold text-sm sm:text-base">Cộng trừ vui, đếm hình, so sánh số</p>
+                                    <span id="count-math" class="inline-block mt-1.5 bg-white/20 text-xs font-extrabold px-2.5 py-0.5 rounded-full">15 câu hỏi</span>
+                                </div>
+                            </button>
+                            <div class="bg-sky-600/40 px-5 py-2.5 flex justify-end border-t border-white/20">
+                                <button onclick="openQuestionManager('math')" class="text-xs sm:text-sm font-extrabold bg-white/20 hover:bg-white/35 text-white px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-colors">
+                                    <span>✏️</span>
+                                    <span>Chỉnh sửa / Thêm câu hỏi</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Môn 2: Tiếng Việt Vui -->
+                        <div class="subject-card btn-3d bg-gradient-to-br from-emerald-400 to-teal-500 text-white rounded-3xl border-4 border-emerald-200 flex flex-col justify-between overflow-hidden">
+                            <button onclick="startQuiz('vietnamese')" class="p-6 pb-4 flex items-center gap-4 text-left w-full focus:outline-none">
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white/25 rounded-2xl flex items-center justify-center text-4xl sm:text-5xl shrink-0">
+                                    📚
+                                </div>
+                                <div>
+                                    <h3 class="text-xl sm:text-2xl font-black mb-1">Tiếng Việt Vui</h3>
+                                    <p class="text-emerald-100 font-semibold text-sm sm:text-base">Điền vần, chính tả, ghép từ ý nghĩa</p>
+                                    <span id="count-vietnamese" class="inline-block mt-1.5 bg-white/20 text-xs font-extrabold px-2.5 py-0.5 rounded-full">15 câu hỏi</span>
+                                </div>
+                            </button>
+                            <div class="bg-teal-600/40 px-5 py-2.5 flex justify-end border-t border-white/20">
+                                <button onclick="openQuestionManager('vietnamese')" class="text-xs sm:text-sm font-extrabold bg-white/20 hover:bg-white/35 text-white px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-colors">
+                                    <span>✏️</span>
+                                    <span>Chỉnh sửa / Thêm câu hỏi</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Môn 3: Tiếng Anh Vui -->
+                        <div class="subject-card btn-3d bg-gradient-to-br from-rose-400 to-red-500 text-white rounded-3xl border-4 border-rose-200 flex flex-col justify-between overflow-hidden">
+                            <button onclick="startQuiz('english')" class="p-6 pb-4 flex items-center gap-4 text-left w-full focus:outline-none">
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white/25 rounded-2xl flex items-center justify-center text-4xl sm:text-5xl shrink-0">
+                                    🔤
+                                </div>
+                                <div>
+                                    <h3 class="text-xl sm:text-2xl font-black mb-1">Tiếng Anh Vui</h3>
+                                    <p class="text-rose-100 font-semibold text-sm sm:text-base">Từ vựng con vật, màu sắc, số đếm</p>
+                                    <span id="count-english" class="inline-block mt-1.5 bg-white/20 text-xs font-extrabold px-2.5 py-0.5 rounded-full">15 câu hỏi</span>
+                                </div>
+                            </button>
+                            <div class="bg-red-600/40 px-5 py-2.5 flex justify-end border-t border-white/20">
+                                <button onclick="openQuestionManager('english')" class="text-xs sm:text-sm font-extrabold bg-white/20 hover:bg-white/35 text-white px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-colors">
+                                    <span>✏️</span>
+                                    <span>Chỉnh sửa / Thêm câu hỏi</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Môn 4: Đố Vui Logic -->
+                        <div class="subject-card btn-3d bg-gradient-to-br from-amber-400 to-orange-500 text-white rounded-3xl border-4 border-amber-200 flex flex-col justify-between overflow-hidden">
+                            <button onclick="startQuiz('logic')" class="p-6 pb-4 flex items-center gap-4 text-left w-full focus:outline-none">
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white/25 rounded-2xl flex items-center justify-center text-4xl sm:text-5xl shrink-0">
+                                    🧩
+                                </div>
+                                <div>
+                                    <h3 class="text-xl sm:text-2xl font-black mb-1">Đố Vui Logic</h3>
+                                    <p class="text-amber-100 font-semibold text-sm sm:text-base">Tìm quy luật, quan sát, câu đố mẹo</p>
+                                    <span id="count-logic" class="inline-block mt-1.5 bg-white/20 text-xs font-extrabold px-2.5 py-0.5 rounded-full">15 câu hỏi</span>
+                                </div>
+                            </button>
+                            <div class="bg-orange-600/40 px-5 py-2.5 flex justify-end border-t border-white/20">
+                                <button onclick="openQuestionManager('logic')" class="text-xs sm:text-sm font-extrabold bg-white/20 hover:bg-white/35 text-white px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-colors">
+                                    <span>✏️</span>
+                                    <span>Chỉnh sửa / Thêm câu hỏi</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Môn 5: Thi Tổng Hợp -->
+                        <div class="subject-card btn-3d bg-gradient-to-br from-purple-500 to-pink-500 text-white rounded-3xl border-4 border-purple-200 flex flex-col justify-between overflow-hidden sm:col-span-2">
+                            <button onclick="startQuiz('mixed')" class="p-6 pb-4 flex items-center gap-4 text-left w-full focus:outline-none">
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white/25 rounded-2xl flex items-center justify-center text-4xl sm:text-5xl shrink-0">
+                                    🚀
+                                </div>
+                                <div>
+                                    <h3 class="text-xl sm:text-2xl font-black mb-1">Thử Thách Tổng Hợp</h3>
+                                    <p class="text-purple-100 font-semibold text-sm sm:text-base">Kết hợp cả 4 môn siêu hấp dẫn!</p>
+                                    <span id="count-mixed" class="inline-block mt-1.5 bg-white/20 text-xs font-extrabold px-2.5 py-0.5 rounded-full">60 câu hỏi</span>
+                                </div>
+                            </button>
+                            <div class="bg-pink-600/40 px-5 py-2.5 flex justify-end border-t border-white/20">
+                                <button onclick="openQuestionManager('math')" class="text-xs sm:text-sm font-extrabold bg-white/20 hover:bg-white/35 text-white px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-colors">
+                                    <span>📚</span>
+                                    <span>Quản lý kho đề</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- MÀN HÌNH 2: LÀM BÀI THI -->
+            <section id="screen-quiz" class="hidden animate-pop-in">
+                <!-- Thanh trạng thái trên cùng: Môn thi, Tiến độ, Đồng hồ -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border-4 border-sky-200 mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span id="quiz-subject-icon" class="text-2xl sm:text-3xl">🔢</span>
+                        <div>
+                            <span id="quiz-subject-title" class="font-black text-sky-700 text-base sm:text-lg block leading-none">Toán Tư Duy</span>
+                            <span id="quiz-progress-text" class="text-xs sm:text-sm font-extrabold text-slate-500">Câu 1 / 10</span>
+                        </div>
+                    </div>
+
+                    <!-- Thanh tiến độ trực quan -->
+                    <div class="order-3 sm:order-2 w-full sm:w-48 md:w-64 bg-slate-100 h-4 rounded-full overflow-hidden border-2 border-slate-200">
+                        <div id="quiz-progress-bar" class="bg-gradient-to-r from-sky-400 to-emerald-400 h-full transition-all duration-300 rounded-full" style="width: 10%;"></div>
+                    </div>
+
+                    <!-- Đồng hồ đếm ngược nhẹ nhàng -->
+                    <div class="order-2 sm:order-3 flex items-center gap-1.5 bg-rose-50 text-rose-600 px-3.5 py-1.5 rounded-2xl border-2 border-rose-200 font-black text-base sm:text-lg">
+                        <span>⏰</span>
+                        <span id="quiz-timer">15:00</span>
+                    </div>
+                </div>
+
+                <!-- Danh sách nút chọn nhanh câu hỏi (1 -> 10) -->
+                <div id="question-dots" class="flex justify-center flex-wrap gap-1.5 sm:gap-2 mb-4">
+                    <!-- Sẽ được tạo tự động bằng JS -->
+                </div>
+
+                <!-- Thẻ câu hỏi chính -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-sky-200 mb-5">
+                    <!-- Nhãn số câu -->
+                    <div class="flex items-center justify-between mb-4">
+                        <span id="question-badge" class="bg-sky-100 text-sky-700 font-black px-4 py-1 rounded-full text-sm sm:text-base border-2 border-sky-200">
+                            Câu hỏi số 1
+                        </span>
+                        <label class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-500 cursor-pointer select-none">
+                            <input type="checkbox" id="auto-next-checkbox" checked class="w-4 h-4 accent-sky-500 rounded">
+                            <span>Tự chuyển câu</span>
+                        </label>
+                    </div>
+
+                    <!-- Nội dung câu hỏi -->
+                    <div id="question-text" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-800 leading-snug mb-4">
+                        Đang tải câu hỏi...
+                    </div>
+
+                    <!-- Khu vực hiển thị hình ảnh / biểu tượng minh họa trực quan (nếu có) -->
+                    <div id="question-visual" class="hidden bg-amber-50/80 border-2 border-dashed border-amber-300 rounded-2xl p-4 sm:p-5 mb-6 text-center text-3xl sm:text-4xl md:text-5xl tracking-wider leading-relaxed">
+                    </div>
+
+                    <!-- 4 Đáp án lựa chọn A, B, C, D -->
+                    <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mt-4">
+                        <!-- Các nút đáp án sẽ được tạo bằng JS -->
+                    </div>
+                </div>
+
+                <!-- Thanh điều hướng Trước / Sau / Nộp bài -->
+                <div class="flex items-center justify-between gap-3">
+                    <button id="btn-prev" onclick="prevQuestion()" class="btn-3d bg-white hover:bg-slate-50 text-slate-700 font-extrabold py-3 px-5 sm:px-7 rounded-2xl border-4 border-slate-200 flex items-center gap-2 text-base sm:text-lg disabled:opacity-40 disabled:pointer-events-none">
+                        <span>⬅️</span>
+                        <span>Câu trước</span>
+                    </button>
+
+                    <button id="btn-next" onclick="nextQuestion()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-extrabold py-3 px-6 sm:px-8 rounded-2xl border-4 border-sky-300 flex items-center gap-2 text-base sm:text-lg">
+                        <span>Câu sau</span>
+                        <span>➡️</span>
+                    </button>
+
+                    <button id="btn-submit" onclick="confirmSubmitQuiz()" class="hidden btn-3d bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-black py-3 px-6 sm:px-8 rounded-2xl border-4 border-emerald-300 flex items-center gap-2 text-base sm:text-lg">
+                        <span>Nộp bài</span>
+                        <span>🏁</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- MÀN HÌNH 3: KẾT QUẢ & XEM LẠI BÀI LÀM -->
+            <section id="screen-result" class="hidden animate-pop-in">
+                <!-- Thẻ tổng kết điểm số & huy chương -->
+                <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-amber-300 text-center mb-6 relative overflow-hidden">
+                    <!-- Huy chương -->
+                    <div id="result-medal" class="text-7xl sm:text-8xl mb-2 animate-bounce-gentle inline-block">
+                        🥇
+                    </div>
+                    
+                    <h2 id="result-title" class="text-2xl sm:text-4xl font-black text-amber-600 mb-2">
+                        Xuất sắc quá bé ơi!
+                    </h2>
+                    <p id="result-subtitle" class="text-slate-600 font-bold text-base sm:text-lg mb-6">
+                        Bé đã hoàn thành bài thi một cách tuyệt vời!
+                    </p>
+
+                    <!-- Hiển thị Sao thưởng -->
+                    <div id="result-stars" class="flex justify-center gap-2 text-4xl sm:text-5xl mb-6">
+                        ⭐⭐⭐
+                    </div>
+
+                    <!-- Thống kê Điểm & Thời gian -->
+                    <div class="grid grid-cols-2 gap-4 max-w-md mx-auto mb-8">
+                        <div class="bg-sky-50 border-3 border-sky-200 rounded-2xl p-4">
+                            <span class="block text-sm font-bold text-sky-600 mb-1">Số câu đúng</span>
+                            <span id="result-score" class="text-3xl sm:text-4xl font-black text-sky-700">9/10</span>
+                        </div>
+                        <div class="bg-emerald-50 border-3 border-emerald-200 rounded-2xl p-4">
+                            <span class="block text-sm font-bold text-emerald-600 mb-1">Thời gian làm</span>
+                            <span id="result-time" class="text-3xl sm:text-4xl font-black text-emerald-700">03:25</span>
+                        </div>
+                    </div>
+
+                    <!-- Các nút hành động sau khi thi -->
+                    <div class="flex flex-wrap justify-center gap-3 sm:gap-4">
+                        <button onclick="retryNewQuiz()" class="btn-3d bg-gradient-to-r from-sky-500 to-blue-600 text-white font-black py-3.5 px-6 sm:px-8 rounded-2xl border-4 border-sky-300 text-base sm:text-lg flex items-center gap-2">
+                            <span>🔄</span>
+                            <span>Thi lại đề khác</span>
+                        </button>
+                        <button onclick="goHome()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 font-black py-3.5 px-6 sm:px-8 rounded-2xl border-4 border-amber-200 text-base sm:text-lg flex items-center gap-2">
+                            <span>🏠</span>
+                            <span>Chọn môn khác</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Khu vực Xem lại bài làm & Giải thích chi tiết cho phụ huynh/bé -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-sky-200">
+                    <div class="flex items-center gap-3 mb-6 border-b-2 border-slate-100 pb-4">
+                        <span class="text-3xl">🧐</span>
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-black text-slate-800">Xem lại bài làm</h3>
+                            <p class="text-sm font-bold text-slate-500">Ba mẹ cùng bé xem lời giải chi tiết bên dưới nhé!</p>
+                        </div>
+                    </div>
+
+                    <div id="review-list" class="space-y-4">
+                        <!-- Danh sách câu hỏi xem lại sẽ được tạo bằng JS -->
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- HỘP THOẠI XÁC NHẬN TÙY CHỈNH (Thay thế alert/confirm mặc định) -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full border-4 border-sky-300 shadow-2xl text-center animate-pop-in">
+            <div id="modal-icon" class="text-5xl sm:text-6xl mb-3">🤔</div>
+            <h3 id="modal-title" class="text-xl sm:text-2xl font-black text-slate-800 mb-2">Xác nhận</h3>
+            <p id="modal-message" class="text-slate-600 font-bold text-base sm:text-lg mb-6">
+                Bé có chắc chắn muốn nộp bài không?
+            </p>
+            <div class="flex justify-center gap-3">
+                <button id="modal-btn-cancel" onclick="closeModal()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold py-3 px-6 rounded-2xl text-base sm:text-lg">
+                    Chưa, làm tiếp
+                </button>
+                <button id="modal-btn-confirm" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 px-6 rounded-2xl text-base sm:text-lg">
+                    Đồng ý
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HỘP THOẠI QUẢN LÝ & CHỈNH SỬA CÂU HỎI -->
+    <div id="manager-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col border-4 border-sky-300 shadow-2xl animate-pop-in overflow-hidden">
+            <!-- Header Modal -->
+            <div class="p-4 sm:p-6 bg-sky-50 border-b-2 border-sky-200 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl sm:text-3xl">📝</span>
+                    <div>
+                        <h3 class="text-lg sm:text-2xl font-black text-sky-800">Soạn & Chỉnh Sửa Câu Hỏi</h3>
+                        <p class="text-xs sm:text-sm font-bold text-slate-500">Thêm câu mới hoặc chỉnh sửa đề có sẵn cho bé</p>
+                    </div>
+                </div>
+                <button onclick="closeQuestionManager()" class="w-10 h-10 rounded-2xl bg-slate-200 hover:bg-rose-100 hover:text-rose-600 font-black text-xl flex items-center justify-center transition-colors">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Thanh chọn môn học & Nút thêm mới -->
+            <div class="p-4 bg-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-1.5 sm:gap-2">
+                    <button id="tab-math" onclick="switchManagerSubject('math')" class="px-3 sm:px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all">🔢 Toán</button>
+                    <button id="tab-vietnamese" onclick="switchManagerSubject('vietnamese')" class="px-3 sm:px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all">📚 Tiếng Việt</button>
+                    <button id="tab-english" onclick="switchManagerSubject('english')" class="px-3 sm:px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all">🔤 Tiếng Anh</button>
+                    <button id="tab-logic" onclick="switchManagerSubject('logic')" class="px-3 sm:px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all">🧩 Logic</button>
+                </div>
+
+                <div class="flex gap-2">
+                    <button onclick="resetDefaultBank()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs sm:text-sm" title="Khôi phục đề gốc ban đầu">
+                        🔄 Đề gốc
+                    </button>
+                    <button onclick="openQuestionForm()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+                        <span>➕</span>
+                        <span>Thêm câu hỏi</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khu vực nội dung cuộn: Danh sách câu hỏi HOẶC Form thêm/sửa -->
+            <div class="p-4 sm:p-6 overflow-y-auto flex-grow bg-slate-50/50">
+                
+                <!-- Form Thêm / Sửa Câu Hỏi (Ẩn mặc định) -->
+                <div id="question-form-container" class="hidden bg-white p-4 sm:p-6 rounded-2xl border-3 border-sky-300 shadow-md mb-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h4 id="form-title" class="text-lg font-black text-sky-700">➕ Thêm câu hỏi mới</h4>
+                        <button type="button" onclick="toggleGeminiAutoPanel()" class="btn-3d bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shadow-sm">
+                            <span>✨</span>
+                            <span>Tự động tạo từ Gemini</span>
+                        </button>
+                    </div>
+                    <input type="hidden" id="edit-question-index" value="-1">
+
+                    <!-- Bảng trợ lý Gemini tạo câu hỏi & Quét hình ảnh -->
+                    <div id="gemini-auto-panel" class="hidden bg-gradient-to-br from-purple-50 to-indigo-50 p-4 rounded-2xl border-2 border-purple-200 mb-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-black text-purple-800 flex items-center gap-1.5">
+                                <span>🤖</span>
+                                <span>Trợ lý Gemini: Nhập chủ đề hoặc gửi ảnh đề bài</span>
+                            </span>
+                            <button type="button" onclick="toggleGeminiAutoPanel()" class="text-xs font-bold text-slate-500 hover:text-slate-700">Đóng ✕</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-extrabold text-purple-700 mb-1">Chủ đề / Yêu cầu (Không bắt buộc nếu có ảnh)</label>
+                                <input type="text" id="gemini-prompt-input" placeholder="VD: Cộng trừ có nhớ, đếm hình tam giác..." class="w-full p-2.5 rounded-xl border-2 border-purple-200 bg-white focus:border-purple-400 focus:outline-none text-xs sm:text-sm font-bold text-slate-800">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold text-purple-700 mb-1">📷 Tải ảnh đề bài lên để Gemini sao chép</label>
+                                <label class="flex items-center justify-center gap-2 w-full p-2.5 rounded-xl border-2 border-dashed border-purple-300 bg-white hover:bg-purple-50 cursor-pointer text-xs sm:text-sm font-extrabold text-purple-700 transition-colors">
+                                    <span>🖼️ Chọn ảnh hoặc chụp đề</span>
+                                    <input type="file" id="gemini-image-input" accept="image/*" class="hidden" onchange="handleGeminiImageUpload(event)">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Xem trước ảnh đã tải lên -->
+                        <div id="gemini-image-preview-wrap" class="hidden flex items-center gap-3 bg-white p-2.5 rounded-xl border border-purple-200">
+                            <img id="gemini-image-preview" src="" alt="Ảnh đề bài" class="w-16 h-16 object-cover rounded-lg border border-slate-200">
+                            <div class="flex-grow">
+                                <p id="gemini-image-name" class="text-xs font-extrabold text-slate-700 truncate max-w-[200px] sm:max-w-xs">anh-de-bai.jpg</p>
+                                <p class="text-[11px] font-bold text-emerald-600">✅ Đã sẵn sàng để Gemini đọc nội dung</p>
+                            </div>
+                            <button type="button" onclick="clearGeminiImage()" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-extrabold text-xs hover:bg-rose-200">Xóa ảnh</button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span id="gemini-status-text" class="text-xs font-bold text-purple-700"></span>
+                            <button type="button" id="btn-run-gemini" onclick="generateQuestionWithGemini()" class="btn-3d bg-purple-600 hover:bg-purple-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 ml-auto">
+                                <span>🪄</span>
+                                <span>Tạo & Điền vào biểu mẫu</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1">Nội dung câu hỏi *</label>
+                            <textarea id="input-q" rows="2" placeholder="Ví dụ: Kết quả của phép tính 5 + 4 là bao nhiêu?" class="w-full p-3 rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none font-bold text-slate-800"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1">Hình minh họa / Biểu tượng gợi ý (Không bắt buộc)</label>
+                            <input type="text" id="input-visual" placeholder="Ví dụ: 🍎🍎🍎🍎🍎 ➕ 🍎🍎🍎🍎 = ❓" class="w-full p-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none font-bold text-slate-800">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-extrabold text-rose-600 mb-1">Đáp án A *</label>
+                                <input type="text" id="input-opt-0" placeholder="Nhập đáp án A" class="w-full p-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold text-sky-600 mb-1">Đáp án B *</label>
+                                <input type="text" id="input-opt-1" placeholder="Nhập đáp án B" class="w-full p-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold text-amber-600 mb-1">Đáp án C *</label>
+                                <input type="text" id="input-opt-2" placeholder="Nhập đáp án C" class="w-full p-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold text-emerald-600 mb-1">Đáp án D *</label>
+                                <input type="text" id="input-opt-3" placeholder="Nhập đáp án D" class="w-full p-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none font-bold">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1">Đáp án đúng là *</label>
+                                <select id="input-answer" class="w-full p-2.5 rounded-xl border-2 border-emerald-300 bg-emerald-50 font-extrabold text-emerald-800 focus:outline-none">
+                                    <option value="0">Đáp án A</option>
+                                    <option value="1">Đáp án B</option>
+                                    <option value="2">Đáp án C</option>
+                                    <option value="3">Đáp án D</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1">Lời giải thích cho bé</label>
+                                <input type="text" id="input-explanation" placeholder="Ví dụ: Ta lấy 5 + 4 = 9" class="w-full p-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none font-bold">
+                            </div>
+                        </div>
+
+                        <p id="form-error-msg" class="hidden text-rose-600 font-extrabold text-sm bg-rose-50 p-2.5 rounded-xl border border-rose-200"></p>
+
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button onclick="closeQuestionForm()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-sm">
+                                Hủy bỏ
+                            </button>
+                            <button onclick="saveQuestionForm()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-extrabold px-5 py-2.5 rounded-xl text-sm">
+                                💾 Lưu câu hỏi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danh sách câu hỏi hiện có -->
+                <div id="manager-question-list" class="space-y-3">
+                    <!-- Danh sách câu hỏi sẽ được render bằng JS -->
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Chân trang đơn giản -->
+    <footer class="text-center py-4 text-slate-400 font-bold text-xs sm:text-sm">
+        🌟 Chúc các bé lớp 1 học thật vui và đạt giải cao trong kỳ thi Olympic! 🌟
+    </footer>
+
+    <script>
+        /**
+         * =========================================================================
+         * 1. HỆ THỐNG ÂM THANH VUI NHỘN (WEB AUDIO API)
+         * Không cần file âm thanh bên ngoài, hoạt động mượt mà trên mọi thiết bị
+         * =========================================================================
+         */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const text = document.getElementById('sound-text');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                text.textContent = 'Âm thanh: Bật';
+                playSound('click');
+            } else {
+                icon.textContent = '🔇';
+                text.textContent = 'Âm thanh: Tắt';
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    // Tiếng "tích" nhẹ khi bấm nút
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } 
+                else if (type === 'select') {
+                    // Tiếng "ting" vui tai khi chọn đáp án
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(659.25, now); // Nốt E5
+                    osc.frequency.setValueAtTime(880, now + 0.07); // Nốt A5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                }
+                else if (type === 'fanfare') {
+                    // Nhạc chúc mừng chiến thắng khi nộp bài
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        const startTime = now + idx * 0.12;
+                        osc.frequency.setValueAtTime(freq, startTime);
+                        gain.gain.setValueAtTime(0.22, startTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.45);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(startTime);
+                        osc.stop(startTime + 0.46);
+                    });
+                }
+            } catch (e) {
+                console.warn('Không thể phát âm thanh:', e);
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 2. NGÂN HÀNG CÂU HỎI OLYMPIC LỚP 1 (PHONG PHÚ, ĐA DẠNG)
+         * Mỗi môn có > 15 câu để khi "Thi lại đề khác" bé luôn gặp bộ đề mới mẻ!
+         * =========================================================================
+         */
+        const DEFAULT_QUESTION_BANK = {
+            math: [
+                {
+                    q: "Bé hãy đếm xem có tất cả bao nhiêu quả táo ở dưới đây?",
+                    visual: "🍎 🍎 🍎 🍎 🍎   🍎 🍎 🍎",
+                    options: ["7 quả táo", "8 quả táo", "9 quả táo", "6 quả táo"],
+                    answer: 1,
+                    explanation: "Bên trái có 5 quả táo, bên phải có 3 quả táo. Ta lấy 5 + 3 = 8 quả táo."
+                },
+                {
+                    q: "Kết quả của phép tính: 12 + 5 - 3 = ?",
+                    visual: "🧮 12 + 5 - 3 = ❓",
+                    options: ["14", "15", "13", "16"],
+                    answer: 0,
+                    explanation: "Ta tính từ trái sang phải: 12 + 5 = 17, sau đó 17 - 3 = 14."
+                },
+                {
+                    q: "Số nào lớn nhất trong các số sau: 15, 9, 19, 11?",
+                    visual: "🔢  15  •  9  •  19  •  11",
+                    options: ["15", "9", "19", "11"],
+                    answer: 2,
+                    explanation: "Trong các số trên, số 19 có 1 chục và 9 đơn vị nên là số lớn nhất."
+                },
+                {
+                    q: "Lan có 10 cái kẹo, Lan cho em 4 cái kẹo. Hỏi Lan còn lại mấy cái kẹo?",
+                    visual: "🍬🍬🍬🍬🍬🍬🍬🍬🍬🍬 ➡️ ➖ 4",
+                    options: ["5 cái kẹo", "6 cái kẹo", "7 cái kẹo", "4 cái kẹo"],
+                    answer: 1,
+                    explanation: "Lan có 10 cái kẹo, cho đi 4 cái thì làm phép trừ: 10 - 4 = 6 (cái kẹo)."
+                },
+                {
+                    q: "Số liền sau của số 17 là số nào?",
+                    visual: "15 ➡️ 16 ➡️ 17 ➡️ ❓",
+                    options: ["16", "19", "18", "20"],
+                    answer: 2,
+                    explanation: "Muốn tìm số liền sau của 17, ta lấy 17 + 1 = 18."
+                },
+                {
+                    q: "Hình dưới đây có tất cả bao nhiêu hình tam giác?",
+                    visual: "🔺 🔺 🔺 🟥 ⭕ 🔺",
+                    options: ["3 hình", "4 hình", "5 hình", "2 hình"],
+                    answer: 1,
+                    explanation: "Có 3 hình tam giác ở đầu và 1 hình tam giác ở cuối. Tổng cộng là 4 hình tam giác."
+                },
+                {
+                    q: "Điền số thích hợp vào chỗ chấm: 8 + ... = 15",
+                    visual: "8 + ❓ = 15",
+                    options: ["6", "7", "8", "5"],
+                    answer: 1,
+                    explanation: "Ta đếm thêm từ 8 đến 15 (hoặc lấy 15 - 8 = 7). Vậy số cần điền là 7."
+                },
+                {
+                    q: "Trong vườn có 6 con gà mái và 7 con gà trống. Hỏi có tất cả bao nhiêu con gà?",
+                    visual: "🐔🐔🐔🐔🐔🐔  ➕  🐓🐓🐓🐓🐓🐓🐓",
+                    options: ["12 con gà", "14 con gà", "13 con gà", "11 con gà"],
+                    answer: 2,
+                    explanation: "Tổng số gà trong vườn là: 6 + 7 = 13 (con gà)."
+                },
+                {
+                    q: "Số gồm 1 chục và 4 đơn vị được viết là:",
+                    visual: "📦 (1 chục)  +  🧱🧱🧱🧱 (4 đơn vị)",
+                    options: ["41", "14", "10", "40"],
+                    answer: 1,
+                    explanation: "1 chục là 10, thêm 4 đơn vị nữa ta được số 14."
+                },
+                {
+                    q: "Dấu thích hợp điền vào ô trống: 11 + 4  [ ? ]  16 - 1",
+                    visual: "11 + 4   ⬜   16 - 1",
+                    options: [">", "<", "=", "+"],
+                    answer: 2,
+                    explanation: "Ta có 11 + 4 = 15 và 16 - 1 = 15. Vì 15 bằng 15 nên điền dấu '='."
+                },
+                {
+                    q: "Bình có 7 viên bi, An có nhiều hơn Bình 3 viên bi. Hỏi An có mấy viên bi?",
+                    visual: "🔵🔵🔵🔵🔵🔵🔵  ➕  🔵🔵🔵",
+                    options: ["4 viên bi", "10 viên bi", "9 viên bi", "11 viên bi"],
+                    answer: 1,
+                    explanation: "An có nhiều hơn Bình 3 viên bi nên số bi của An là: 7 + 3 = 10 (viên bi)."
+                },
+                {
+                    q: "Từ số 10 đến số 15 có bao nhiêu số?",
+                    visual: "10, 11, 12, 13, 14, 15",
+                    options: ["5 số", "6 số", "4 số", "7 số"],
+                    answer: 1,
+                    explanation: "Các số đó là: 10, 11, 12, 13, 14, 15. Đếm tất cả có 6 số."
+                },
+                {
+                    q: "Kết quả của phép tính: 19 - 9 + 5 = ?",
+                    visual: "19 - 9 + 5 = ❓",
+                    options: ["15", "10", "5", "14"],
+                    answer: 0,
+                    explanation: "Ta lấy 19 - 9 = 10, sau đó lấy 10 + 5 = 15."
+                },
+                {
+                    q: "Con vật nào nặng nhất trong các con vật dưới đây?",
+                    visual: "🐜 Kiến   •   🐇 Thỏ   •   🐘 Voi   •   🐈 Mèo",
+                    options: ["Con kiến", "Con thỏ", "Con voi", "Con mèo"],
+                    answer: 2,
+                    explanation: "Con voi có kích thước khổng lồ nên nặng nhất trong 4 con vật."
+                },
+                {
+                    q: "Hôm nay là Thứ Ba. Hỏi ngày mai là Thứ mấy?",
+                    visual: "📅 Hôm nay: Thứ Ba ➡️ Ngày mai: ❓",
+                    options: ["Thứ Hai", "Thứ Tư", "Thứ Năm", "Chủ Nhật"],
+                    answer: 1,
+                    explanation: "Sau Thứ Ba là đến Thứ Tư."
+                }
+            ],
+            vietnamese: [
+                {
+                    q: "Điền chữ cái thích hợp vào chỗ trống: Con ...á vàng",
+                    visual: "🐠 Con ...á vàng",
+                    options: ["c", "k", "q", "g"],
+                    answer: 0,
+                    explanation: "Chữ 'c' đứng trước âm 'a' tạo thành tiếng 'cá' (Con cá vàng)."
+                },
+                {
+                    q: "Từ nào dưới đây viết ĐÚNG chính tả?",
+                    visual: "✍️ Chọn từ viết đúng:",
+                    options: ["Ngôi xao", "Ngôi sao", "Ngôi shao", "Nôi sao"],
+                    answer: 1,
+                    explanation: "'Ngôi sao' viết với âm đầu 's' là từ viết đúng chính tả."
+                },
+                {
+                    q: "Điền vần thích hợp vào chỗ trống: Bông h... tươi thắm",
+                    visual: "🌸 Bông h... tươi thắm",
+                    options: ["oa", "ao", "ua", "ai"],
+                    answer: 0,
+                    explanation: "Điền vần 'oa' ta được từ 'Bông hoa' có nghĩa và đúng chính tả."
+                },
+                {
+                    q: "Con vật nào kêu 'Gâu gâu' và giúp bé giữ nhà?",
+                    visual: "🏡 ❓ (Gâu gâu!)",
+                    options: ["Con mèo", "Con gà", "Con chó", "Con vịt"],
+                    answer: 2,
+                    explanation: "Con chó sủa 'Gâu gâu' và rất trung thành giữ nhà cho gia đình."
+                },
+                {
+                    q: "Từ nào trái nghĩa với từ 'Cao'?",
+                    visual: "🦒 Cao  ↔️  ❓",
+                    options: ["To", "Thấp", "Dài", "Lớn"],
+                    answer: 1,
+                    explanation: "Trái nghĩa với 'Cao' là 'Thấp'."
+                },
+                {
+                    q: "Sắp xếp các tiếng sau thành câu đúng: 'bé / yêu / Mẹ / rất'",
+                    visual: "❤️ Mẹ  •  rất  •  yêu  •  bé",
+                    options: [
+                        "Bé rất Mẹ yêu.",
+                        "Mẹ rất yêu bé.",
+                        "Yêu Mẹ bé rất.",
+                        "Rất yêu bé Mẹ."
+                    ],
+                    answer: 1,
+                    explanation: "Câu sắp xếp đúng và có ý nghĩa là: 'Mẹ rất yêu bé.'"
+                },
+                {
+                    q: "Điền 'ngh' hoặc 'ng' vào chỗ trống: ...ỉ hè",
+                    visual: "🏖️ ...ỉ hè",
+                    options: ["ng", "ngh", "nh", "gh"],
+                    answer: 1,
+                    explanation: "Quy tắc chính tả: 'ngh' luôn đứng trước các âm i, e, ê. Vậy ta viết 'nghỉ hè'."
+                },
+                {
+                    q: "Tiếng 'trường' có thanh gì?",
+                    visual: "🏫 Trường học",
+                    options: ["Thanh sắc", "Thanh huyền", "Thanh hỏi", "Thanh ngã"],
+                    answer: 1,
+                    explanation: "Tiếng 'trường' có dấu huyền (thanh huyền) ở trên chữ 'ơ'."
+                },
+                {
+                    q: "Đồ vật nào dùng để viết lên bảng đen ở lớp học?",
+                    visual: "🏫 Bảng đen và ...",
+                    options: ["Viên phấn", "Cục tẩy", "Thước kẻ", "Cái kéo"],
+                    answer: 0,
+                    explanation: "Thầy cô và các bạn dùng viên phấn trắng (hoặc phấn màu) để viết lên bảng."
+                },
+                {
+                    q: "Điền từ còn thiếu trong câu tục ngữ: 'Có công mài sắt, có ngày nên ...'",
+                    visual: "🪡 Có công mài sắt, có ngày nên ...",
+                    options: ["dao", "kim", "kéo", "thước"],
+                    answer: 1,
+                    explanation: "Câu tục ngữ quen thuộc khuyên chúng ta kiên trì là: 'Có công mài sắt, có ngày nên kim'."
+                },
+                {
+                    q: "Từ nào chỉ hoạt động của các bạn học sinh?",
+                    visual: "📖 ✍️ 🏃",
+                    options: ["Quyển vở", "Đọc sách", "Cái bàn", "Bút chì"],
+                    answer: 1,
+                    explanation: "'Đọc sách' là từ chỉ hoạt động, còn quyển vở, cái bàn, bút chì là đồ vật."
+                },
+                {
+                    q: "Điền 'g' hoặc 'gh' vào chỗ trống: Cái ...ế gỗ",
+                    visual: "🪑 Cái ...ế gỗ",
+                    options: ["g", "gh", "k", "c"],
+                    answer: 1,
+                    explanation: "Quy tắc chính tả: 'gh' đứng trước e, ê, i. Vậy ta viết 'ghế gỗ'."
+                },
+                {
+                    q: "Mùa nào trong năm có thời tiết nóng nhất và bé được nghỉ hè?",
+                    visual: "☀️ 🏖️ 🍦",
+                    options: ["Mùa xuân", "Mùa hạ (hè)", "Mùa thu", "Mùa đông"],
+                    answer: 1,
+                    explanation: "Mùa hạ (mùa hè) nắng ấm, hoa phượng nở và các bạn nhỏ được nghỉ hè."
+                },
+                {
+                    q: "Từ nào viết ĐÚNG chính tả?",
+                    visual: "✍️ Chọn từ viết đúng:",
+                    options: ["Quyển vở", "Kuyển vở", "Quển vở", "Cuyển vở"],
+                    answer: 0,
+                    explanation: "Âm 'qu' đi với vần 'yên' và dấu hỏi tạo thành từ 'Quyển vở'."
+                },
+                {
+                    q: "Quả gì vỏ xanh, ruột đỏ, nhiều hạt đen, ăn rất mát vào mùa hè?",
+                    visual: "🍉 Quả gì đây bé ơi?",
+                    options: ["Quả chuối", "Quả dưa hấu", "Quả cam", "Quả xoài"],
+                    answer: 1,
+                    explanation: "Quả dưa hấu có vỏ màu xanh, bên trong ruột đỏ ngọt mát và nhiều hạt đen."
+                }
+            ],
+            logic: [
+                {
+                    q: "Tìm hình tiếp theo trong dãy quy luật sau:",
+                    visual: "🍎 🍌 🍎 🍌 🍎 ❓",
+                    options: ["🍎 Quả táo", "🍌 Quả chuối", "🍇 Chùm nho", "🍊 Quả cam"],
+                    answer: 1,
+                    explanation: "Quy luật lặp lại: Táo - Chuối - Táo - Chuối - Táo. Vậy tiếp theo là Quả chuối 🍌!"
+                },
+                {
+                    q: "Tìm số còn thiếu trong dãy số quy luật: 2, 4, 6, 8, ...",
+                    visual: "2 ➡️ 4 ➡️ 6 ➡️ 8 ➡️ ❓",
+                    options: ["9", "10", "11", "12"],
+                    answer: 1,
+                    explanation: "Mỗi số đứng sau hơn số đứng trước 2 đơn vị (đếm cách 2). Ta lấy 8 + 2 = 10."
+                },
+                {
+                    q: "Vật nào dưới đây KHÁC LOẠI với các vật còn lại?",
+                    visual: "🚗 Ô tô  •  🚲 Xe đạp  •  🐶 Con chó  •  🚌 Xe buýt",
+                    options: ["Ô tô", "Xe đạp", "Con chó", "Xe buýt"],
+                    answer: 2,
+                    explanation: "Ô tô, xe đạp, xe buýt đều là phương tiện giao thông. Con chó là con vật nên khác loại."
+                },
+                {
+                    q: "Cái gì càng rửa thì lại càng bẩn?",
+                    visual: "🤔 Đố vui thông minh!",
+                    options: ["Cái bát", "Nước", "Khăn mặt", "Đôi tay"],
+                    answer: 1,
+                    explanation: "Nước dùng để rửa sạch mọi thứ, nên khi rửa xong thì nước bị bẩn đi!"
+                },
+                {
+                    q: "Có 3 quả táo trên bàn, bé lấy đi 2 quả táo. Hỏi BÉ có mấy quả táo?",
+                    visual: "🍎🍎🍎  👉  🧒 lấy 2 quả",
+                    options: ["1 quả táo", "2 quả táo", "3 quả táo", "0 quả táo"],
+                    answer: 1,
+                    explanation: "Câu hỏi đố mẹo: Hỏi 'BÉ có mấy quả táo?' — Bé lấy 2 quả nên bé có 2 quả táo!"
+                },
+                {
+                    q: "Tìm hình tiếp theo thích hợp:",
+                    visual: "🌑 🌕 🌑 🌕 🌑 ❓",
+                    options: ["🌑 Trăng đen", "🌕 Trăng vàng", "⭐ Ngôi sao", "☀️ Mặt trời"],
+                    answer: 1,
+                    explanation: "Quy luật xen kẽ: Trăng đen - Trăng vàng. Sau trăng đen sẽ là Trăng vàng 🌕."
+                },
+                {
+                    q: "An cao hơn Bình, Bình cao hơn Cường. Hỏi bạn nào CAO NHẤT?",
+                    visual: "👦 An > 👦 Bình > 👦 Cường",
+                    options: ["Bạn An", "Bạn Bình", "Bạn Cường", "Ba bạn bằng nhau"],
+                    answer: 0,
+                    explanation: "An cao hơn Bình, mà Bình lại cao hơn Cường nên bạn An là người cao nhất."
+                },
+                {
+                    q: "Con gì sáng sớm gáy 'Ò ó o' gọi mọi người thức dậy?",
+                    visual: "🌅 Ò ó o... ❓",
+                    options: ["Con vịt", "Con gà trống", "Con chim sẻ", "Con mèo"],
+                    answer: 1,
+                    explanation: "Chú gà trống luôn gáy vang 'Ò ó o' mỗi buổi sáng bình minh."
+                },
+                {
+                    q: "Trên cành cây có 5 con chim đang đậu. Bác thợ săn bắn 'Đoàng' một phát (không trúng con nào). Hỏi trên cành còn lại mấy con chim?",
+                    visual: "🌳 🐦🐦🐦🐦🐦  💥 (Đoàng!)",
+                    options: ["5 con chim", "4 con chim", "0 con chim", "1 con chim"],
+                    answer: 2,
+                    explanation: "Khi nghe tiếng súng nổ lớn, cả 5 con chim đều giật mình bay đi hết nên trên cành còn 0 con!"
+                },
+                {
+                    q: "Bức tranh nào dưới đây có số lượng ngôi sao NHIỀU NHẤT?",
+                    visual: "A: ⭐⭐⭐   |   B: ⭐⭐⭐⭐⭐   |   C: ⭐⭐⭐⭐   |   D: ⭐⭐",
+                    options: ["Hình A (3 sao)", "Hình B (5 sao)", "Hình C (4 sao)", "Hình D (2 sao)"],
+                    answer: 1,
+                    explanation: "Hình B có 5 ngôi sao, nhiều hơn 3, 4 và 2 ngôi sao."
+                },
+                {
+                    q: "Nếu xoay ngược số 6 lại thì ta được số mấy?",
+                    visual: "🔄  6  ➡️  ❓",
+                    options: ["Số 9", "Số 8", "Số 3", "Số 0"],
+                    answer: 0,
+                    explanation: "Khi lật ngược số 6 từ trên xuống dưới, ta sẽ được số 9."
+                },
+                {
+                    q: "Bé cần mang theo vật gì khi trời đổ mưa rào?",
+                    visual: "🌧️ Trời mưa to quá!",
+                    options: ["Kính râm", "Cái ô (dù)", "Quạt nan", "Ván trượt"],
+                    answer: 1,
+                    explanation: "Cái ô (hoặc áo mưa) giúp che mưa để bé không bị ướt và cảm lạnh."
+                },
+                {
+                    q: "Tìm quy luật: 10, 9, 8, 7, ...",
+                    visual: "🚀 Đếm ngược: 10 ➡️ 9 ➡️ 8 ➡️ 7 ➡️ ❓",
+                    options: ["8", "5", "6", "4"],
+                    answer: 2,
+                    explanation: "Đây là dãy số đếm lùi giảm dần 1 đơn vị. Trước số 7 là số 6."
+                },
+                {
+                    q: "Bàn tay phải của bé có 5 ngón tay. Hỏi cả hai bàn tay của bé có tất cả bao nhiêu ngón tay?",
+                    visual: "🖐️  ➕  🖐️  =  ❓",
+                    options: ["5 ngón tay", "8 ngón tay", "10 ngón tay", "12 ngón tay"],
+                    answer: 2,
+                    explanation: "Mỗi bàn tay có 5 ngón. Hai bàn tay có: 5 + 5 = 10 ngón tay."
+                },
+                {
+                    q: "Đèn giao thông bật màu ĐỎ thì các phương tiện phải làm gì?",
+                    visual: "🚦 Đèn ĐỎ bật sáng!",
+                    options: ["Đi thật nhanh", "Dừng lại", "Rẽ trái", "Bấm còi to"],
+                    answer: 1,
+                    explanation: "Đèn đỏ báo hiệu tất cả các xe và người đi bộ phải dừng lại trước vạch kẻ đường."
+                }
+            ],
+            english: [
+                {
+                    q: "Con mèo trong tiếng Anh gọi là gì?",
+                    visual: "🐱 Meow! Meow!",
+                    options: ["Dog", "Cat", "Bird", "Fish"],
+                    answer: 1,
+                    explanation: "'Cat' nghĩa là con mèo. Còn Dog là con chó, Bird là con chim, Fish là con cá."
+                },
+                {
+                    q: "Quả táo có màu đỏ. Màu ĐỎ trong tiếng Anh là gì?",
+                    visual: "🍎 Red apple",
+                    options: ["Blue", "Yellow", "Red", "Green"],
+                    answer: 2,
+                    explanation: "'Red' nghĩa là màu đỏ. Blue là xanh dương, Yellow là màu vàng, Green là xanh lá."
+                },
+                {
+                    q: "Số 5 trong tiếng Anh đọc và viết như thế nào?",
+                    visual: "🖐️ 1 - 2 - 3 - 4 - 5",
+                    options: ["Three", "Four", "Five", "Six"],
+                    answer: 2,
+                    explanation: "Đếm số từ 1 đến 5: One (1), Two (2), Three (3), Four (4), Five (5)."
+                },
+                {
+                    q: "Khi gặp thầy cô vào buổi sáng, bé chào như thế nào bằng tiếng Anh?",
+                    visual: "🌅 👧 👋 👩‍🏫",
+                    options: ["Good night!", "Good morning!", "Goodbye!", "Thank you!"],
+                    answer: 1,
+                    explanation: "'Good morning!' dùng để chào buổi sáng. Good night là chúc ngủ ngon, Goodbye là tạm biệt."
+                },
+                {
+                    q: "Từ nào dưới đây có nghĩa là 'Quyển sách'?",
+                    visual: "📖",
+                    options: ["Pen", "Bag", "Book", "Ruler"],
+                    answer: 2,
+                    explanation: "'Book' là quyển sách. Pen là bút mực, Bag là cặp sách, Ruler là thước kẻ."
+                },
+                {
+                    q: "Điền chữ cái còn thiếu: B _ N A N A (Quả chuối)",
+                    visual: "🍌 B _ N A N A",
+                    options: ["E", "A", "O", "I"],
+                    answer: 1,
+                    explanation: "Từ tiếng Anh của quả chuối là 'BANANA'. Chữ cái còn thiếu là chữ A."
+                },
+                {
+                    q: "Con vật nào biết bơi dưới nước trong các từ sau?",
+                    visual: "🌊 ❓",
+                    options: ["Monkey", "Rabbit", "Fish", "Tiger"],
+                    answer: 2,
+                    explanation: "'Fish' là con cá sống và bơi dưới nước. Monkey là khỉ, Rabbit là thỏ, Tiger là hổ."
+                },
+                {
+                    q: "How many apples are there? (Có bao nhiêu quả táo?)",
+                    visual: "🍎 🍎 🍎",
+                    options: ["Two", "Three", "Four", "One"],
+                    answer: 1,
+                    explanation: "Trong hình có 3 quả táo. Số 3 trong tiếng Anh là 'Three'."
+                },
+                {
+                    q: "Ông mặt trời có màu vàng tươi. Màu VÀNG trong tiếng Anh là:",
+                    visual: "☀️",
+                    options: ["Black", "White", "Yellow", "Pink"],
+                    answer: 2,
+                    explanation: "'Yellow' là màu vàng. Black là đen, White là trắng, Pink là màu hồng."
+                },
+                {
+                    q: "Từ 'Mother' hoặc 'Mom' dùng để gọi ai trong gia đình?",
+                    visual: "👩 ❤️ 🧒",
+                    options: ["Bố (Ba)", "Mẹ (Má)", "Ông", "Bà"],
+                    answer: 1,
+                    explanation: "'Mother' (hoặc Mom) nghĩa là Mẹ. Father (Dad) là Bố."
+                },
+                {
+                    q: "Khi được bạn tặng quà, bé nên nói lời cảm ơn bằng tiếng Anh là:",
+                    visual: "🎁 😊",
+                    options: ["Sorry!", "Hello!", "Thank you!", "Stand up!"],
+                    answer: 2,
+                    explanation: "'Thank you!' nghĩa là Cảm ơn bạn! Sorry là Xin lỗi."
+                },
+                {
+                    q: "Từ nào chỉ một bộ phận trên khuôn mặt dùng để nhìn?",
+                    visual: "👀",
+                    options: ["Nose", "Mouth", "Ear", "Eye"],
+                    answer: 3,
+                    explanation: "'Eye' là đôi mắt dùng để nhìn. Nose là mũi, Mouth là miệng, Ear là tai."
+                },
+                {
+                    q: "Con chó sủa 'Gâu gâu' trong tiếng Anh gọi là gì?",
+                    visual: "🐶",
+                    options: ["Duck", "Dog", "Pig", "Cow"],
+                    answer: 1,
+                    explanation: "'Dog' là con chó. Duck là con vịt, Pig là con lợn, Cow là con bò."
+                },
+                {
+                    q: "Từ 'Sun' có nghĩa là gì?",
+                    visual: "☀️",
+                    options: ["Mặt trăng", "Ngôi sao", "Mặt trời", "Đám mây"],
+                    answer: 2,
+                    explanation: "'Sun' là Mặt trời. Moon là Mặt trăng, Star là Ngôi sao, Cloud là Đám mây."
+                },
+                {
+                    q: "Đứng lên trong lớp học tiếng Anh nói là gì?",
+                    visual: "🧍‍♂️⬆️",
+                    options: ["Sit down", "Stand up", "Open your book", "Listen"],
+                    answer: 1,
+                    explanation: "'Stand up' nghĩa là đứng lên. 'Sit down' nghĩa là ngồi xuống."
+                }
+            ]
+        };
+
+        // Tải ngân hàng câu hỏi từ localStorage (nếu phụ huynh đã thêm/sửa) hoặc dùng mặc định
+        const STORAGE_KEY = 'olympic_lop1_question_bank_v2';
+        let QUESTION_BANK = loadQuestionBank();
+
+        function loadQuestionBank() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.math && parsed.vietnamese && parsed.logic) {
+                        if (!parsed.english) {
+                            parsed.english = JSON.parse(JSON.stringify(DEFAULT_QUESTION_BANK.english));
+                        }
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn('Lỗi đọc dữ liệu đã lưu:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_QUESTION_BANK));
+        }
+
+        function saveQuestionBank() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(QUESTION_BANK));
+                updateSubjectCounts();
+            } catch (e) {
+                console.warn('Lỗi lưu dữ liệu:', e);
+            }
+        }
+
+        function updateSubjectCounts() {
+            const mCount = QUESTION_BANK.math.length;
+            const vCount = QUESTION_BANK.vietnamese.length;
+            const eCount = QUESTION_BANK.english.length;
+            const lCount = QUESTION_BANK.logic.length;
+            const total = mCount + vCount + eCount + lCount;
+
+            const elMath = document.getElementById('count-math');
+            const elViet = document.getElementById('count-vietnamese');
+            const elEng = document.getElementById('count-english');
+            const elLogic = document.getElementById('count-logic');
+            const elMixed = document.getElementById('count-mixed');
+
+            if (elMath) elMath.textContent = `${mCount} câu hỏi`;
+            if (elViet) elViet.textContent = `${vCount} câu hỏi`;
+            if (elEng) elEng.textContent = `${eCount} câu hỏi`;
+            if (elLogic) elLogic.textContent = `${lCount} câu hỏi`;
+            if (elMixed) elMixed.textContent = `${total} câu hỏi`;
+        }
+
+        /**
+         * =========================================================================
+         * 3. TRẠNG THÁI ỨNG DỤNG (STATE)
+         * =========================================================================
+         */
+        let currentSubject = 'math';
+        let currentQuestions = [];
+        let userAnswers = []; // Lưu index đáp án bé chọn (null nếu chưa chọn)
+        let currentIndex = 0;
+        let timerInterval = null;
+        let timeRemaining = 15 * 60; // 15 phút = 900 giây
+        const TOTAL_TIME = 15 * 60;
+        const QUESTIONS_PER_EXAM = 10;
+
+        const SUBJECT_META = {
+            math: { title: "Toán Tư Duy", icon: "🔢" },
+            vietnamese: { title: "Tiếng Việt Vui", icon: "📚" },
+            english: { title: "Tiếng Anh Vui", icon: "🔤" },
+            logic: { title: "Đố Vui Logic", icon: "🧩" },
+            mixed: { title: "Thử Thách Tổng Hợp", icon: "🚀" }
+        };
+
+        /**
+         * Hàm xáo trộn mảng ngẫu nhiên (Fisher-Yates Shuffle)
+         */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /**
+         * Chuẩn bị bộ 10 câu hỏi cho môn đã chọn (xáo trộn cả thứ tự câu hỏi và đáp án)
+         */
+        function generateExamQuestions(subject) {
+            let pool = [];
+            if (subject === 'mixed') {
+                // Lấy ngẫu nhiên từ cả 4 môn (3 Toán, 3 Tiếng Việt, 2 Tiếng Anh, 2 Logic = 10 câu)
+                const m = shuffleArray(QUESTION_BANK.math).slice(0, 3);
+                const v = shuffleArray(QUESTION_BANK.vietnamese).slice(0, 3);
+                const e = shuffleArray(QUESTION_BANK.english).slice(0, 2);
+                const l = shuffleArray(QUESTION_BANK.logic).slice(0, 2);
+                pool = shuffleArray([...m, ...v, ...e, ...l]);
+            } else {
+                pool = shuffleArray(QUESTION_BANK[subject]).slice(0, QUESTIONS_PER_EXAM);
+            }
+
+            // Xáo trộn thứ tự 4 đáp án A, B, C, D của từng câu để bé không học vẹt vị trí
+            return pool.map(item => {
+                const correctText = item.options[item.answer];
+                const shuffledOptions = shuffleArray(item.options);
+                const newAnswerIndex = shuffledOptions.indexOf(correctText);
+                return {
+                    q: item.q,
+                    visual: item.visual,
+                    options: shuffledOptions,
+                    answer: newAnswerIndex,
+                    explanation: item.explanation
+                };
+            });
+        }
+
+        /**
+         * =========================================================================
+         * 4. ĐIỀU KHIỂN LUỒNG THI & GIAO DIỆN
+         * =========================================================================
+         */
+        function switchScreen(screenId) {
+            ['screen-home', 'screen-quiz', 'screen-result'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+
+            // Hiện nút "Chọn môn" trên header khi không ở màn hình chính
+            const btnHomeNav = document.getElementById('btn-home-nav');
+            if (screenId === 'screen-home') {
+                btnHomeNav.classList.add('hidden');
+                btnHomeNav.classList.remove('flex');
+            } else {
+                btnHomeNav.classList.remove('hidden');
+                btnHomeNav.classList.add('flex');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startQuiz(subject) {
+            playSound('click');
+            currentSubject = subject;
+            currentQuestions = generateExamQuestions(subject);
+            userAnswers = new Array(QUESTIONS_PER_EXAM).fill(null);
+            currentIndex = 0;
+            timeRemaining = TOTAL_TIME;
+
+            // Cập nhật tiêu đề môn
+            document.getElementById('quiz-subject-icon').textContent = SUBJECT_META[subject].icon;
+            document.getElementById('quiz-subject-title').textContent = SUBJECT_META[subject].title;
+
+            renderQuestionDots();
+            renderCurrentQuestion();
+            startTimer();
+            switchScreen('screen-quiz');
+        }
+
+        function retryNewQuiz() {
+            startQuiz(currentSubject);
+        }
+
+        function goHome() {
+            stopTimer();
+            playSound('click');
+            switchScreen('screen-home');
+        }
+
+        function confirmGoHome() {
+            // Nếu đang ở màn hình làm bài thì hỏi xác nhận để tránh bé bấm nhầm mất bài
+            const isQuizzing = !document.getElementById('screen-quiz').classList.contains('hidden');
+            if (isQuizzing) {
+                openModal(
+                    "🏠",
+                    "Quay về chọn môn?",
+                    "Bài làm hiện tại sẽ không được lưu. Bé có chắc muốn thoát ra không?",
+                    "Ở lại làm bài",
+                    "Thoát ra",
+                    () => {
+                        closeModal();
+                        goHome();
+                    }
+                );
+            } else {
+                goHome();
+            }
+        }
+
+        /**
+         * Đồng hồ đếm ngược
+         */
+        function startTimer() {
+            stopTimer();
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                if (timeRemaining <= 0) {
+                    stopTimer();
+                    submitQuiz(); // Hết giờ tự động nộp bài
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeRemaining / 60);
+            const secs = timeRemaining % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            document.getElementById('quiz-timer').textContent = formatted;
+        }
+
+        /**
+         * Hiển thị dãy nút số 1 -> 10 để bé biết câu nào đã làm, câu nào chưa
+         */
+        function renderQuestionDots() {
+            const container = document.getElementById('question-dots');
+            container.innerHTML = '';
+            for (let i = 0; i < QUESTIONS_PER_EXAM; i++) {
+                const btn = document.createElement('button');
+                const isAnswered = userAnswers[i] !== null;
+                const isCurrent = i === currentIndex;
+
+                let classes = "w-8 h-8 sm:w-10 sm:h-10 rounded-xl font-black text-sm sm:text-base transition-all border-2 ";
+                if (isCurrent) {
+                    classes += "bg-sky-500 text-white border-sky-700 scale-110 shadow-md";
+                } else if (isAnswered) {
+                    classes += "bg-emerald-100 text-emerald-700 border-emerald-400";
+                } else {
+                    classes += "bg-white text-slate-500 border-slate-200 hover:bg-slate-100";
+                }
+
+                btn.className = classes;
+                btn.textContent = i + 1;
+                btn.onclick = () => {
+                    playSound('click');
+                    currentIndex = i;
+                    renderCurrentQuestion();
+                };
+                container.appendChild(btn);
+            }
+        }
+
+        /**
+         * Hiển thị câu hỏi hiện tại và 4 đáp án A, B, C, D
+         */
+        function renderCurrentQuestion() {
+            const item = currentQuestions[currentIndex];
+            const labels = ['A', 'B', 'C', 'D'];
+            const labelColors = [
+                'bg-rose-500 text-white',
+                'bg-sky-500 text-white',
+                'bg-amber-500 text-white',
+                'bg-emerald-500 text-white'
+            ];
+
+            // Cập nhật tiến độ
+            document.getElementById('quiz-progress-text').textContent = `Câu ${currentIndex + 1} / ${QUESTIONS_PER_EXAM}`;
+            document.getElementById('question-badge').textContent = `Câu hỏi số ${currentIndex + 1}`;
+            const progressPercent = ((currentIndex + 1) / QUESTIONS_PER_EXAM) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+            // Nội dung câu hỏi
+            document.getElementById('question-text').textContent = item.q;
+
+            // Hình ảnh / Biểu tượng minh họa
+            const visualEl = document.getElementById('question-visual');
+            if (item.visual) {
+                visualEl.textContent = item.visual;
+                visualEl.classList.remove('hidden');
+            } else {
+                visualEl.classList.add('hidden');
+            }
+
+            // Tạo 4 nút đáp án
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            item.options.forEach((optText, idx) => {
+                const isSelected = userAnswers[currentIndex] === idx;
+                const btn = document.createElement('button');
+                
+                btn.className = `btn-3d w-full text-left p-4 sm:p-5 rounded-2xl border-4 flex items-center gap-3.5 transition-all focus:outline-none ${
+                    isSelected 
+                    ? 'bg-sky-100 border-sky-500 ring-4 ring-sky-200' 
+                    : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-sky-300'
+                }`;
+
+                btn.innerHTML = `
+                    <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl ${labelColors[idx]} font-black text-xl sm:text-2xl flex items-center justify-center shrink-0 shadow-sm">
+                        ${labels[idx]}
+                    </span>
+                    <span class="text-lg sm:text-xl font-extrabold text-slate-800 leading-snug">
+                        ${optText}
+                    </span>
+                `;
+
+                btn.onclick = () => selectOption(idx);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Cập nhật trạng thái nút Trước / Sau / Nộp bài
+            document.getElementById('btn-prev').disabled = currentIndex === 0;
+            
+            const btnNext = document.getElementById('btn-next');
+            const btnSubmit = document.getElementById('btn-submit');
+
+            if (currentIndex === QUESTIONS_PER_EXAM - 1) {
+                btnNext.classList.add('hidden');
+                btnSubmit.classList.remove('hidden');
+            } else {
+                btnNext.classList.remove('hidden');
+                btnSubmit.classList.add('hidden');
+            }
+
+            renderQuestionDots();
+        }
+
+        /**
+         * Xử lý khi bé chọn một đáp án
+         */
+        function selectOption(optionIdx) {
+            playSound('select');
+            userAnswers[currentIndex] = optionIdx;
+            renderCurrentQuestion();
+
+            // Nếu bật chế độ "Tự chuyển câu" và chưa phải câu cuối cùng
+            const autoNext = document.getElementById('auto-next-checkbox').checked;
+            if (autoNext && currentIndex < QUESTIONS_PER_EXAM - 1) {
+                setTimeout(() => {
+                    // Đảm bảo bé vẫn đang ở câu đó trước khi tự động nhảy
+                    if (userAnswers[currentIndex] === optionIdx && currentIndex < QUESTIONS_PER_EXAM - 1) {
+                        currentIndex++;
+                        renderCurrentQuestion();
+                    }
+                }, 480);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                playSound('click');
+                currentIndex--;
+                renderCurrentQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < QUESTIONS_PER_EXAM - 1) {
+                playSound('click');
+                currentIndex++;
+                renderCurrentQuestion();
+            }
+        }
+
+        /**
+         * Kiểm tra trước khi nộp bài
+         */
+        function confirmSubmitQuiz() {
+            playSound('click');
+            const unansweredCount = userAnswers.filter(ans => ans === null).length;
+            
+            if (unansweredCount > 0) {
+                openModal(
+                    "🧐",
+                    "Vẫn còn câu chưa làm!",
+                    `Bé còn ${unansweredCount} câu chưa chọn đáp án. Bé muốn nộp bài luôn hay quay lại làm tiếp?`,
+                    "Quay lại làm tiếp",
+                    "Nộp bài luôn",
+                    () => {
+                        closeModal();
+                        submitQuiz();
+                    }
+                );
+            } else {
+                openModal(
+                    "🏁",
+                    "Nộp bài thi nhé!",
+                    "Bé đã hoàn thành tất cả 10 câu hỏi rồi. Mình cùng xem kết quả nhé!",
+                    "Xem lại đã",
+                    "Nộp bài ngay",
+                    () => {
+                        closeModal();
+                        submitQuiz();
+                    }
+                );
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 5. CHẤM ĐIỂM, HIỆU ỨNG PHÁO GIẤY & XEM LẠI BÀI LÀM
+         * =========================================================================
+         */
+        function submitQuiz() {
+            stopTimer();
+            playSound('fanfare');
+
+            // Tính điểm
+            let score = 0;
+            currentQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.answer) {
+                    score++;
+                }
+            });
+
+            // Tính thời gian đã làm
+            const timeUsed = TOTAL_TIME - timeRemaining;
+            const mins = Math.floor(timeUsed / 60);
+            const secs = timeUsed % 60;
+            const timeString = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            // Xác định Huy chương, Sao thưởng và Lời khen
+            let medal = "🥉";
+            let title = "Cố gắng lên bé nhé!";
+            let subtitle = "Bé đã rất nỗ lực! Hãy xem lại các câu sai để lần sau đạt điểm cao hơn nhé.";
+            let stars = "⭐⭐";
+
+            if (score >= 9) {
+                medal = "🥇";
+                title = "Huy Chương Vàng! Xuất sắc quá!";
+                subtitle = "Chúc mừng nhà vô địch nhí! Bé thông minh và làm bài cực kỳ chính xác!";
+                stars = "⭐⭐⭐⭐⭐";
+            } else if (score >= 7) {
+                medal = "🥈";
+                title = "Huy Chương Bạc! Giỏi lắm bé ơi!";
+                subtitle = "Bé làm bài rất tốt! Chỉ một chút nữa thôi là chạm tới Huy Chương Vàng rồi!";
+                stars = "⭐⭐⭐⭐";
+            } else if (score >= 5) {
+                medal = "🥉";
+                title = "Huy Chương Đồng! Tốt lắm!";
+                subtitle = "Bé đã vượt qua thử thách! Luyện tập thêm một chút bé sẽ còn giỏi hơn nữa!";
+                stars = "⭐⭐⭐";
+            }
+
+            // Cập nhật giao diện Kết quả
+            document.getElementById('result-medal').textContent = medal;
+            document.getElementById('result-title').textContent = title;
+            document.getElementById('result-subtitle').textContent = subtitle;
+            document.getElementById('result-stars').textContent = stars;
+            document.getElementById('result-score').textContent = `${score}/${QUESTIONS_PER_EXAM}`;
+            document.getElementById('result-time').textContent = timeString;
+
+            renderReviewList();
+            switchScreen('screen-result');
+
+            // Bắn pháo giấy chúc mừng (Confetti)
+            launchConfetti();
+        }
+
+        function launchConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 60,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 }
+                    });
+                    confetti({
+                        particleCount: 60,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 }
+                    });
+                }, 300);
+            }
+        }
+
+        /**
+         * Hiển thị danh sách 10 câu hỏi kèm đáp án bé chọn, đáp án đúng và giải thích
+         */
+        function renderReviewList() {
+            const container = document.getElementById('review-list');
+            container.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+
+            currentQuestions.forEach((item, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === item.answer;
+                const isUnanswered = userAns === null;
+
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-2xl border-3 ${
+                    isCorrect 
+                    ? 'bg-emerald-50/70 border-emerald-300' 
+                    : 'bg-rose-50/70 border-rose-300'
+                }`;
+
+                const userChoiceText = isUnanswered 
+                    ? '<span class="italic text-slate-400">Bé chưa chọn đáp án</span>' 
+                    : `<span class="font-black">${labels[userAns]}. ${item.options[userAns]}</span>`;
+
+                const correctChoiceText = `<span class="font-black text-emerald-700">${labels[item.answer]}. ${item.options[item.answer]}</span>`;
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <span class="font-black text-base sm:text-lg text-slate-800">
+                            Câu ${idx + 1}: ${item.q}
+                        </span>
+                        <span class="shrink-0 px-3 py-1 rounded-full text-xs sm:text-sm font-black ${
+                            isCorrect ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'
+                        }">
+                            ${isCorrect ? '✅ Đúng rồi' : '❌ Chưa đúng'}
+                        </span>
+                    </div>
+
+                    ${item.visual ? `<div class="text-xl sm:text-2xl my-2 bg-white/80 p-2.5 rounded-xl inline-block border border-slate-200">${item.visual}</div>` : ''}
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm sm:text-base mt-2 mb-3">
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <span class="text-slate-500 font-bold block text-xs">Bé chọn:</span>
+                            <span class="${isCorrect ? 'text-emerald-700' : 'text-rose-600'}">${userChoiceText}</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-emerald-200">
+                            <span class="text-slate-500 font-bold block text-xs">Đáp án đúng:</span>
+                            ${correctChoiceText}
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-100/80 text-amber-950 p-3 rounded-xl text-sm sm:text-base font-semibold flex items-start gap-2 border border-amber-300">
+                        <span class="text-lg">💡</span>
+                        <div><strong class="font-black">Giải thích:</strong> ${item.explanation}</div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        /**
+         * =========================================================================
+         * 6. HỘP THOẠI MODAL TÙY CHỈNH
+         * =========================================================================
+         */
+        function openModal(icon, title, message, cancelText, confirmText, onConfirm) {
+            document.getElementById('modal-icon').textContent = icon;
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('modal-btn-cancel').textContent = cancelText;
+            
+            const confirmBtn = document.getElementById('modal-btn-confirm');
+            confirmBtn.textContent = confirmText;
+            confirmBtn.onclick = onConfirm;
+
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            playSound('click');
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * =========================================================================
+         * 7. QUẢN LÝ, THÊM VÀ CHỈNH SỬA CÂU HỎI CỦA ĐỀ
+         * =========================================================================
+         */
+        let managerCurrentSubject = 'math';
+
+        function openQuestionManager(subject = 'math') {
+            playSound('click');
+            managerCurrentSubject = subject;
+            closeQuestionForm();
+            switchManagerSubject(subject);
+            const modal = document.getElementById('manager-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeQuestionManager() {
+            playSound('click');
+            const modal = document.getElementById('manager-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchManagerSubject(subject) {
+            managerCurrentSubject = subject;
+            closeQuestionForm();
+
+            // Cập nhật giao diện Tab môn học
+            ['math', 'vietnamese', 'english', 'logic'].forEach(sub => {
+                const tab = document.getElementById(`tab-${sub}`);
+                if (sub === subject) {
+                    tab.className = "px-3 sm:px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-sky-500 text-white shadow-sm";
+                } else {
+                    tab.className = "px-3 sm:px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-100 text-slate-600 hover:bg-slate-200";
+                }
+            });
+
+            renderManagerQuestionList();
+        }
+
+        function renderManagerQuestionList() {
+            const listEl = document.getElementById('manager-question-list');
+            const questions = QUESTION_BANK[managerCurrentSubject];
+            const labels = ['A', 'B', 'C', 'D'];
+
+            if (!questions || questions.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-8 text-slate-400 font-bold">Chưa có câu hỏi nào trong môn này. Hãy bấm "Thêm câu hỏi" nhé!</div>`;
+                return;
+            }
+
+            listEl.innerHTML = questions.map((item, idx) => `
+                <div class="bg-white p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-300 transition-all shadow-sm">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex-grow">
+                            <span class="inline-block bg-sky-100 text-sky-700 font-black text-xs px-2.5 py-0.5 rounded-lg mb-1">Câu ${idx + 1}</span>
+                            <p class="font-extrabold text-slate-800 text-sm sm:text-base">${item.q}</p>
+                            ${item.visual ? `<div class="text-base sm:text-lg my-1.5 bg-amber-50 px-2.5 py-1 rounded-lg inline-block border border-amber-200">${item.visual}</div>` : ''}
+                            <div class="grid grid-cols-2 gap-1.5 mt-2 text-xs sm:text-sm">
+                                ${item.options.map((opt, oIdx) => `
+                                    <div class="px-2.5 py-1 rounded-lg ${oIdx === item.answer ? 'bg-emerald-100 text-emerald-800 font-black border border-emerald-300' : 'bg-slate-50 text-slate-600 font-semibold'}">
+                                        ${labels[oIdx]}. ${opt} ${oIdx === item.answer ? '✅' : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1.5 shrink-0">
+                            <button onclick="openQuestionForm(${idx})" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-extrabold text-xs flex items-center gap-1">
+                                <span>✏️</span>
+                                <span>Sửa</span>
+                            </button>
+                            <button onclick="deleteQuestion(${idx})" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-xs flex items-center gap-1">
+                                <span>🗑️</span>
+                                <span>Xóa</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openQuestionForm(editIndex = -1) {
+            playSound('click');
+            const formContainer = document.getElementById('question-form-container');
+            const errorMsg = document.getElementById('form-error-msg');
+            errorMsg.classList.add('hidden');
+
+            document.getElementById('edit-question-index').value = editIndex;
+
+            if (editIndex >= 0) {
+                const item = QUESTION_BANK[managerCurrentSubject][editIndex];
+                document.getElementById('form-title').textContent = `✏️ Chỉnh sửa câu hỏi số ${editIndex + 1}`;
+                document.getElementById('input-q').value = item.q;
+                document.getElementById('input-visual').value = item.visual || '';
+                document.getElementById('input-opt-0').value = item.options[0] || '';
+                document.getElementById('input-opt-1').value = item.options[1] || '';
+                document.getElementById('input-opt-2').value = item.options[2] || '';
+                document.getElementById('input-opt-3').value = item.options[3] || '';
+                document.getElementById('input-answer').value = String(item.answer);
+                document.getElementById('input-explanation').value = item.explanation || '';
+            } else {
+                document.getElementById('form-title').textContent = '➕ Thêm câu hỏi mới';
+                document.getElementById('input-q').value = '';
+                document.getElementById('input-visual').value = '';
+                document.getElementById('input-opt-0').value = '';
+                document.getElementById('input-opt-1').value = '';
+                document.getElementById('input-opt-2').value = '';
+                document.getElementById('input-opt-3').value = '';
+                document.getElementById('input-answer').value = '0';
+                document.getElementById('input-explanation').value = '';
+            }
+
+            formContainer.classList.remove('hidden');
+            formContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeQuestionForm() {
+            document.getElementById('question-form-container').classList.add('hidden');
+            const panel = document.getElementById('gemini-auto-panel');
+            if (panel) panel.classList.add('hidden');
+            clearGeminiImage();
+        }
+
+        /**
+         * =========================================================================
+         * 8. TÍCH HỢP GEMINI TẠO CÂU HỎI TỰ ĐỘNG & ĐỌC ĐỀ TỪ HÌNH ẢNH
+         * =========================================================================
+         */
+        let geminiUploadedImageBase64 = null;
+        let geminiUploadedImageMime = null;
+
+        function toggleGeminiAutoPanel() {
+            playSound('click');
+            const panel = document.getElementById('gemini-auto-panel');
+            panel.classList.toggle('hidden');
+            document.getElementById('gemini-status-text').textContent = '';
+        }
+
+        function handleGeminiImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                // Tách phần mimeType và chuỗi base64 thuần túy
+                const matches = dataUrl.match(/^data:(.+);base64,(.+)$/);
+                if (matches) {
+                    geminiUploadedImageMime = matches[1];
+                    geminiUploadedImageBase64 = matches[2];
+
+                    document.getElementById('gemini-image-preview').src = dataUrl;
+                    document.getElementById('gemini-image-name').textContent = file.name;
+                    document.getElementById('gemini-image-preview-wrap').classList.remove('hidden');
+                    document.getElementById('gemini-status-text').textContent = '';
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearGeminiImage() {
+            geminiUploadedImageBase64 = null;
+            geminiUploadedImageMime = null;
+            const input = document.getElementById('gemini-image-input');
+            if (input) input.value = '';
+            const wrap = document.getElementById('gemini-image-preview-wrap');
+            if (wrap) wrap.classList.add('hidden');
+        }
+
+        async function generateQuestionWithGemini() {
+            const promptTopic = document.getElementById('gemini-prompt-input').value.trim();
+            const statusEl = document.getElementById('gemini-status-text');
+            const runBtn = document.getElementById('btn-run-gemini');
+            const errorMsg = document.getElementById('form-error-msg');
+            errorMsg.classList.add('hidden');
+
+            const subjectNames = {
+                math: "Toán Tư Duy lớp 1",
+                vietnamese: "Tiếng Việt lớp 1",
+                english: "Tiếng Anh thiếu nhi lớp 1 (từ vựng cơ bản, màu sắc, con vật, số đếm, giao tiếp chào hỏi)",
+                logic: "Đố Vui Logic & Tư duy lớp 1"
+            };
+            const currentSubName = subjectNames[managerCurrentSubject] || "Olympic lớp 1";
+
+            runBtn.disabled = true;
+            runBtn.classList.add('opacity-60', 'pointer-events-none');
+            statusEl.textContent = geminiUploadedImageBase64
+                ? "⏳ Gemini đang đọc hình ảnh và trích xuất câu hỏi..."
+                : "⏳ Gemini đang sáng tạo câu hỏi mới cho bé...";
+
+            const apiKey = ""; // Môi trường thực thi tự động cung cấp khóa API
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+            let instructionText = `Bạn là giáo viên tiểu học giỏi chuyên ra đề thi Olympic cho học sinh lớp 1 tại Việt Nam.
+Môn học hiện tại: ${currentSubName}.
+`;
+
+            if (geminiUploadedImageBase64) {
+                instructionText += `Hãy quan sát hình ảnh đề bài được gửi kèm, sao chép chính xác nội dung câu hỏi từ ảnh (nếu ảnh chỉ có câu hỏi tự luận hoặc thiếu đáp án thì hãy tự tạo đủ 4 đáp án trắc nghiệm A, B, C, D phù hợp với trình độ lớp 1). Nếu có hình ảnh minh họa đơn giản, hãy chuyển thành chuỗi emoji sinh động trong trường "visual".\n`;
+                if (promptTopic) {
+                    instructionText += `Ghi chú thêm của phụ huynh: ${promptTopic}\n`;
+                }
+            } else {
+                instructionText += `Hãy tạo 1 câu hỏi trắc nghiệm Olympic lớp 1 thật hay, sáng tạo và phù hợp độ tuổi 6-7 tuổi.
+Chủ đề mong muốn: ${promptTopic || "Ngẫu nhiên theo chương trình Olympic lớp 1"}.\n`;
+            }
+
+            instructionText += `Trả về kết quả dưới dạng JSON thuần túy theo đúng cấu trúc sau:
+{
+  "q": "Nội dung câu hỏi rõ ràng, dễ hiểu cho bé lớp 1",
+  "visual": "Chuỗi emoji minh họa trực quan (hoặc chuỗi rỗng nếu không cần)",
+  "options": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D"],
+  "answer": 0,
+  "explanation": "Lời giải thích ngắn gọn, thân thiện giúp bé hiểu bài"
+}
+Lưu ý: "answer" là chỉ số (0, 1, 2 hoặc 3) tương ứng với đáp án đúng trong mảng "options".`;
+
+            const parts = [{ text: instructionText }];
+            if (geminiUploadedImageBase64 && geminiUploadedImageMime) {
+                parts.push({
+                    inlineData: {
+                        mimeType: geminiUploadedImageMime,
+                        data: geminiUploadedImageBase64
+                    }
+                });
+            }
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts }],
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            temperature: 0.7
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Lỗi kết nối API (${response.status})`);
+                }
+
+                const data = await response.json();
+                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) {
+                    throw new Error("Không nhận được dữ liệu phản hồi từ Gemini.");
+                }
+
+                const parsed = JSON.parse(rawText);
+
+                // Điền dữ liệu vào các ô nhập liệu của biểu mẫu
+                document.getElementById('input-q').value = parsed.q || '';
+                document.getElementById('input-visual').value = parsed.visual || '';
+                if (Array.isArray(parsed.options)) {
+                    document.getElementById('input-opt-0').value = parsed.options[0] ?? '';
+                    document.getElementById('input-opt-1').value = parsed.options[1] ?? '';
+                    document.getElementById('input-opt-2').value = parsed.options[2] ?? '';
+                    document.getElementById('input-opt-3').value = parsed.options[3] ?? '';
+                }
+                const validAns = [0, 1, 2, 3].includes(Number(parsed.answer)) ? Number(parsed.answer) : 0;
+                document.getElementById('input-answer').value = String(validAns);
+                document.getElementById('input-explanation').value = parsed.explanation || '';
+
+                playSound('select');
+                statusEl.textContent = "✅ Đã điền xong! Ba mẹ kiểm tra lại rồi bấm 'Lưu câu hỏi' nhé.";
+            } catch (err) {
+                console.error("Lỗi Gemini:", err);
+                statusEl.textContent = "❌ Không thể tạo tự động lúc này. Vui lòng thử lại hoặc nhập thủ công.";
+            } finally {
+                runBtn.disabled = false;
+                runBtn.classList.remove('opacity-60', 'pointer-events-none');
+            }
+        }
+
+        function saveQuestionForm() {
+            const qText = document.getElementById('input-q').value.trim();
+            const visualText = document.getElementById('input-visual').value.trim();
+            const opt0 = document.getElementById('input-opt-0').value.trim();
+            const opt1 = document.getElementById('input-opt-1').value.trim();
+            const opt2 = document.getElementById('input-opt-2').value.trim();
+            const opt3 = document.getElementById('input-opt-3').value.trim();
+            const answerIdx = parseInt(document.getElementById('input-answer').value, 10);
+            const explanationText = document.getElementById('input-explanation').value.trim() || "Hãy tính toán và quan sát thật kỹ nhé bé!";
+
+            const errorMsg = document.getElementById('form-error-msg');
+
+            if (!qText || !opt0 || !opt1 || !opt2 || !opt3) {
+                errorMsg.textContent = "⚠️ Vui lòng nhập đầy đủ nội dung câu hỏi và cả 4 đáp án A, B, C, D!";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            const newQuestionObj = {
+                q: qText,
+                visual: visualText,
+                options: [opt0, opt1, opt2, opt3],
+                answer: answerIdx,
+                explanation: explanationText
+            };
+
+            const editIndex = parseInt(document.getElementById('edit-question-index').value, 10);
+            if (editIndex >= 0) {
+                QUESTION_BANK[managerCurrentSubject][editIndex] = newQuestionObj;
+            } else {
+                QUESTION_BANK[managerCurrentSubject].unshift(newQuestionObj);
+            }
+
+            playSound('select');
+            saveQuestionBank();
+            closeQuestionForm();
+            renderManagerQuestionList();
+        }
+
+        function deleteQuestion(idx) {
+            const questions = QUESTION_BANK[managerCurrentSubject];
+            if (questions.length <= 10) {
+                openModal(
+                    "⚠️",
+                    "Không thể xóa thêm",
+                    "Mỗi môn cần có tối thiểu 10 câu hỏi để tạo thành 1 đề thi hoàn chỉnh!",
+                    "Đóng",
+                    "Đã hiểu",
+                    () => closeModal()
+                );
+                return;
+            }
+
+            openModal(
+                "🗑️",
+                "Xóa câu hỏi này?",
+                `Bạn có chắc chắn muốn xóa câu hỏi số ${idx + 1} không?`,
+                "Giữ lại",
+                "Xóa câu hỏi",
+                () => {
+                    QUESTION_BANK[managerCurrentSubject].splice(idx, 1);
+                    saveQuestionBank();
+                    renderManagerQuestionList();
+                    closeModal();
+                }
+            );
+        }
+
+        function resetDefaultBank() {
+            openModal(
+                "🔄",
+                "Khôi phục đề gốc?",
+                "Tất cả các câu hỏi bạn đã thêm hoặc chỉnh sửa sẽ quay về bộ đề mặc định ban đầu.",
+                "Hủy",
+                "Khôi phục",
+                () => {
+                    QUESTION_BANK = JSON.parse(JSON.stringify(DEFAULT_QUESTION_BANK));
+                    saveQuestionBank();
+                    renderManagerQuestionList();
+                    closeModal();
+                }
+            );
+        }
+
+        // Cập nhật số lượng câu hỏi trên màn hình chính khi tải trang
+        updateSubjectCounts();
+    </script>
+</body>
+</html>
