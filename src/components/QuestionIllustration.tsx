@@ -1111,6 +1111,110 @@ export function QuestionIllustration({
     );
   }
 
+  if (diagramId === "violympic-count-5-pics-3") {
+    const frameHeightClass = compact ? "h-20" : "h-28 sm:h-32";
+    return (
+      <div
+        role="group"
+        aria-label={alt || "Ba hình minh họa để đếm số lượng"}
+        className="grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3"
+      >
+        <div className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-2 shadow-xs">
+          <div className={`flex w-full items-center justify-center overflow-hidden rounded-xl bg-slate-50 ${frameHeightClass}`}>
+            <img
+              src="/assets/aistudio/image_bc1002d2.png"
+              alt="Hình 1"
+              className="h-full w-full rounded-lg object-contain"
+            />
+          </div>
+          <span className="mt-1.5 text-sm font-black text-slate-700">Hình 1</span>
+        </div>
+
+        <div className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-2 shadow-xs">
+          <div className={`flex w-full items-center justify-center overflow-hidden rounded-xl bg-white ${frameHeightClass}`}>
+            <img
+              src="/assets/aistudio/image_18800d13.png"
+              alt="Hình 2"
+              className="h-full w-full rounded-lg object-contain"
+            />
+          </div>
+          <span className="mt-1.5 text-sm font-black text-slate-700">Hình 2</span>
+        </div>
+
+        <div className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-2 shadow-xs">
+          <div className={`flex w-full items-center justify-center overflow-hidden rounded-xl bg-slate-50 ${frameHeightClass}`}>
+            <svg
+              viewBox="0 0 163 82"
+              role="img"
+              aria-label="Hình 3"
+              className="h-full w-full rounded-lg"
+              preserveAspectRatio="xMidYMid meet"
+            >
+              <image
+                href="/assets/aistudio/image_613f25ae.png"
+                width={163}
+                height={109}
+                preserveAspectRatio="none"
+              />
+            </svg>
+          </div>
+          <span className="mt-1.5 text-sm font-black text-slate-700">Hình 3</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (diagramId === "violympic-bird-nest-2") {
+    const frameHeightClass = compact ? "h-24" : "h-32 sm:h-40";
+    return (
+      <div
+        role="group"
+        aria-label={alt || "Hai hình ảnh con chim và cái tổ"}
+        className="grid w-full max-w-xl grid-cols-1 gap-3 sm:grid-cols-2"
+      >
+        <div className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-2 shadow-xs">
+          <div className={`flex w-full items-center justify-center overflow-hidden rounded-xl bg-white ${frameHeightClass}`}>
+            <svg
+              viewBox="27 10 140 154"
+              role="img"
+              aria-label="Hình 1"
+              className="h-full w-full rounded-lg"
+              preserveAspectRatio="xMidYMid meet"
+            >
+              <image
+                href="/assets/aistudio/image_4636af41.png"
+                width={624}
+                height={172}
+                preserveAspectRatio="none"
+              />
+            </svg>
+          </div>
+          <span className="mt-1.5 text-sm font-black text-slate-700">Hình 1</span>
+        </div>
+
+        <div className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-2 shadow-xs">
+          <div className={`flex w-full items-center justify-center overflow-hidden rounded-xl bg-white ${frameHeightClass}`}>
+            <svg
+              viewBox="324 10 212 154"
+              role="img"
+              aria-label="Hình 2"
+              className="h-full w-full rounded-lg"
+              preserveAspectRatio="xMidYMid meet"
+            >
+              <image
+                href="/assets/aistudio/image_4636af41.png"
+                width={624}
+                height={172}
+                preserveAspectRatio="none"
+              />
+            </svg>
+          </div>
+          <span className="mt-1.5 text-sm font-black text-slate-700">Hình 2</span>
+        </div>
+      </div>
+    );
+  }
+
   if (!image) return null;
 
   if (hasError) {

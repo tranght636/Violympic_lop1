@@ -406,6 +406,8 @@ const VALID_DIAGRAM_IDS = new Set([
   "olympic-mice-direction",
   "olympic-find-shadow",
   "olympic-count-5-thermometer",
+  "violympic-count-5-pics-3",
+  "violympic-bird-nest-2",
 ]);
 
 /**

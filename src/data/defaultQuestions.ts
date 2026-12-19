@@ -3879,7 +3879,579 @@ export interface SampleMockExam {
 }
 
 export const BUILTIN_SAMPLE_MATH_ID = "builtin-sample-math-1";
+export const BUILTIN_SAMPLE_MATH_2_ID = "builtin-sample-math-2";
 export const BUILTIN_SAMPLE_VIETNAMESE_ID = "builtin-sample-vietnamese-1";
+const MIGRATION_KEY_SAMPLE_MATH_2_Q32_V7 = "violympic_lop1_migrated_sample_math_2_q32_v7";
+
+export const VIOLYMPIC_SAMPLE_MATH_2_QUESTIONS: Question[] = [
+  {
+    q: "Tính 1 + 5 = ?",
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "1 + 5 =" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["6"]],
+      displayAnswer: "6",
+    },
+    options: ["6", "", "", ""],
+    answer: 0,
+    explanation: "1 cộng 5 bằng 6 (1 + 5 = 6).",
+  },
+  {
+    q: "Số nào bớt đi 5 còn 1?",
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+            { type: "text", text: "- 5 = 1" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["6"]],
+      displayAnswer: "6",
+    },
+    options: ["6", "", "", ""],
+    answer: 0,
+    explanation: "Ta lấy 1 + 5 = 6. Kiểm tra lại: 6 - 5 = 1. Vậy số cần tìm là 6.",
+  },
+  {
+    q: "Số nào bé nhất trong các số 27; 36; 67; 23?",
+    visual: "27  •  36  •  67  •  23",
+    options: ["27", "36", "67", "23"],
+    answer: 3,
+    explanation: "So sánh các số: 23 < 27 < 36 < 67. Vậy số bé nhất là 23.",
+  },
+  {
+    q: "Chọn hình có số lượng bằng 5:",
+    diagramId: "violympic-count-5-pics-3",
+    options: ["Hình 1", "Hình 2", "Hình 3", "Cả hình 1 và hình 2"],
+    answer: 3,
+    explanation:
+      "Hình 1 có 5 chiếc nhiệt kế, Hình 2 có 5 quả táo, còn Hình 3 có 3 cái kéo. Vậy cả Hình 1 và Hình 2 đều có số lượng bằng 5.",
+  },
+  {
+    q: "Tính 8 - 4 + 3 = ...",
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "8 - 4 + 3 =" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["7"]],
+      displayAnswer: "7",
+    },
+    options: ["7", "", "", ""],
+    answer: 0,
+    explanation: "Thực hiện lần lượt từ trái sang phải: 8 - 4 = 4, sau đó 4 + 3 = 7.",
+  },
+  {
+    q: "Trong hình có bao nhiêu bạn nam?",
+    image: "/assets/aistudio/image_96a186cf.png",
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+            { type: "text", text: "bạn nam" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["6"]],
+      displayAnswer: "6",
+    },
+    options: ["6", "", "", ""],
+    answer: 0,
+    explanation:
+      "Đếm ở hàng trước từ trái sang phải có 6 bạn nam (hàng sau có 4 bạn nữ). Vậy trong hình có 6 bạn nam.",
+  },
+  {
+    q: "Trong hình có bao nhiêu con chuột túi quay đầu qua phải?",
+    image: "/assets/aistudio/image_6379ce9d.png",
+    imageCrop: { viewBox: "0 0 624 52", width: 624, height: 143 },
+    options: ["3 con", "5 con", "6 con", "4 con"],
+    answer: 3,
+    explanation:
+      "Từ trái sang phải, các con chuột túi quay đầu sang phải là con thứ 1, 3, 5 và 6. Tổng cộng có 4 con.",
+  },
+  {
+    q: "Nhóm các đồ vật có hình dạng gì?",
+    image: "/assets/aistudio/image_c085345f.png",
+    options: ["Hình chữ nhật", "Hình vuông", "Hình hộp chữ nhật", "Hình lập phương"],
+    answer: 2,
+    explanation:
+      "Quyển sách, viên gạch, hộp ngũ cốc, hộp quà và hộp khăn giấy đều là các đồ vật 3 chiều có dạng hình hộp chữ nhật.",
+  },
+  {
+    q: "Chọn hình ảnh con chim ở bên phải cái tổ:",
+    diagramId: "violympic-bird-nest-2",
+    options: ["Hình 1", "Hình 2"],
+    answer: 1,
+    explanation:
+      "Ở Hình 1, con chim đang đậu ở trên mái tổ. Ở Hình 2, con chim đứng ở bên phải cái tổ.",
+  },
+  {
+    q: "Số cần điền vào dấu chấm hỏi là:",
+    image: "/assets/aistudio/image_ab282893.png",
+    imageCrop: { viewBox: "0 32 484 116", width: 484, height: 161 },
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "? =" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["7"]],
+      displayAnswer: "7",
+    },
+    options: ["7", "", "", ""],
+    answer: 0,
+    explanation:
+      "Ở hình mẫu bên trái: 5 + 1 = 6. Áp dụng quy luật đó cho hình bên phải: ? + 2 = 9, nên ? = 9 - 2 = 7.",
+  },
+  {
+    q: "Trong hình có tất cả bao nhiêu khối lập phương?",
+    image: "/assets/aistudio/image_f81de249.png",
+    imageCrop: { viewBox: "0 32 326 250", width: 326, height: 293 },
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+            { type: "text", text: "khối lập phương" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["9"]],
+      displayAnswer: "9",
+    },
+    options: ["9", "", "", ""],
+    answer: 0,
+    explanation:
+      "Đếm lần lượt: bên trái có 4 khối (3 khối chồng lên nhau và 1 khối trên tay bạn nhỏ), phía trước có 3 khối, bên phải có 2 khối. Tổng cộng 4 + 3 + 2 = 9 khối lập phương.",
+  },
+  {
+    q: "Kết quả của phép tính 5 + 2 là:",
+    image: "/assets/aistudio/image_267f6914.png",
+    imageCrop: { viewBox: "18 42 552 232", width: 585, height: 314 },
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "5 + 2 =" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["7"]],
+      displayAnswer: "7",
+    },
+    options: ["7", "", "", ""],
+    answer: 0,
+    explanation: "Bên trái có 5 con vịt, bên phải có 2 con vịt. Vậy 5 + 2 = 7 con vịt.",
+  },
+  {
+    q: "Trong hình, thước kẻ ở vị trí nào?",
+    image: "/assets/aistudio/image_7f47b4c4.png",
+    imageCrop: { viewBox: "16 36 576 272", width: 607, height: 441 },
+    options: [
+      "Trên cùng bên trái",
+      "Dưới cùng bên phải",
+      "Dưới cùng bên trái",
+      "Trên cùng bên phải",
+    ],
+    answer: 3,
+    explanation:
+      "Quan sát hàng trên cùng của bảng: bút chì bên trái, cục tẩy ở giữa, thước kẻ màu xanh ở trên cùng bên phải.",
+  },
+  {
+    q: "Sắp xếp các số 19; 42; 24; 29 theo thứ tự từ bé đến lớn:",
+    visual: "19  •  42  •  24  •  29",
+    options: [
+      "19; 24; 29; 42",
+      "19; 29; 24; 42",
+      "42; 24; 29; 19",
+      "42; 29; 24; 19",
+    ],
+    answer: 0,
+    explanation: "So sánh các số: 19 < 24 < 29 < 42. Thứ tự từ bé đến lớn là 19; 24; 29; 42.",
+  },
+  {
+    q: "Điền số thích hợp vào chỗ trống:",
+    image: "/assets/aistudio/image_3dbf82b9.png",
+    imageCrop: { viewBox: "20 60 778 378", width: 838, height: 447 },
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "9 - 4 =" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "..." },
+            { type: "text", text: "→  - 1 =" },
+            { type: "blank", blankIndex: 1, width: "sm", placeholder: "?" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["5"], ["4"]],
+      displayAnswer: "5 ; 4",
+    },
+    options: ["5 ; 4", "", "", ""],
+    answer: 0,
+    explanation: "Tính lần lượt theo mũi tên: 9 - 4 = 5; sau đó 5 - 1 = 4.",
+  },
+  {
+    q: "Lan có 7 cái bánh, ăn mất 2 cái. Hỏi Lan còn lại bao nhiêu cái bánh?",
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "Còn lại" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "..." },
+            { type: "text", text: "cái bánh" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["5"]],
+      displayAnswer: "5",
+    },
+    options: ["5", "", "", ""],
+    answer: 0,
+    explanation: "7 - 2 = 5. Vậy Lan còn lại 5 cái bánh.",
+  },
+  {
+    q: "Điền số thích hợp vào chỗ trống:",
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "9 - 5 = 0 +" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "..." },
+          ],
+        },
+      ],
+      acceptedAnswers: [["4"]],
+      displayAnswer: "4",
+    },
+    options: ["4", "", "", ""],
+    answer: 0,
+    explanation: "Ta có 9 - 5 = 4. Để 0 + ... = 4 thì số cần điền là 4.",
+  },
+  {
+    q: "Hình vẽ nào dưới đây có 5 hình vuông?",
+    image: "/assets/aistudio/image_440db0a6.png",
+    imageCrop: { viewBox: "30 162 806 238", width: 855, height: 407 },
+    options: ["Hình A", "Hình B", "Hình C", "Hình D"],
+    answer: 1,
+    explanation:
+      "Đếm số hình vuông màu đỏ ở mỗi hình: Hình A có 3 hình vuông, Hình B có 5 hình vuông, Hình C có 4 hình vuông, Hình D có 6 hình vuông.",
+  },
+  {
+    q: "Điền số thích hợp vào chỗ trống:",
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "7 -" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+            { type: "text", text: "= 5" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["2"]],
+      displayAnswer: "2",
+    },
+    options: ["2", "", "", ""],
+    answer: 0,
+    explanation: "Ta lấy 7 - 5 = 2. Kiểm tra lại: 7 - 2 = 5. Vậy số cần điền là 2.",
+  },
+  {
+    q: "Điền số thích hợp vào dấu chấm hỏi:",
+    image: "/assets/aistudio/image_20000c28.png",
+    imageCrop: { viewBox: "0 110 470 165", width: 624, height: 275 },
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+            { type: "text", text: "+ 2 = 8" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["6"]],
+      displayAnswer: "6",
+    },
+    options: ["6", "", "", ""],
+    answer: 0,
+    explanation: "Ta lấy 8 - 2 = 6. Kiểm tra lại: 6 + 2 = 8. Vậy số cần điền là 6.",
+  },
+  {
+    q: "Sắp xếp các số 17; 27; 20; 13 theo thứ tự từ bé đến lớn:",
+    visual: "17  •  27  •  20  •  13",
+    options: [
+      "17; 27; 20; 13",
+      "17; 20; 13; 27",
+      "13; 17; 20; 27",
+      "27; 20; 17; 13",
+    ],
+    answer: 2,
+    explanation: "So sánh các số: 13 < 17 < 20 < 27. Thứ tự từ bé đến lớn là 13; 17; 20; 27.",
+  },
+  {
+    q: "Có mấy bạn ngồi bên tay trái bạn nữ mặc áo cam?",
+    image: "/assets/aistudio/image_08972676.png",
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+            { type: "text", text: "bạn" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["4"]],
+      displayAnswer: "4",
+    },
+    options: ["4", "", "", ""],
+    answer: 0,
+    explanation:
+      "Các bạn ngồi quay mặt về phía chúng ta, nên bên tay trái của bạn nữ mặc áo cam là phía bên phải màn hình: có 4 bạn (áo tím, áo trắng, áo xanh ngọc, áo xanh dương).",
+  },
+  {
+    q: "Tìm bóng của hình trên:",
+    image: "/assets/aistudio/image_fd401219.png",
+    options: ["Hình A", "Hình B", "Hình C", "Hình D"],
+    answer: 1,
+    explanation:
+      "Chú mèo màu cam đang ngồi giơ một chân trước lên và đuôi cong lên bên phải. Chiếc bóng khớp hoàn toàn là Hình B.",
+  },
+  {
+    q: "Điền số thích hợp vào dấu chấm hỏi:",
+    image: "/assets/aistudio/image_6d0b0efd.png",
+    imageCrop: { viewBox: "20 124 570 194", width: 624, height: 323 },
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+            { type: "text", text: "- 5 = 2" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["7"]],
+      displayAnswer: "7",
+    },
+    options: ["7", "", "", ""],
+    answer: 0,
+    explanation: "Ta lấy 2 + 5 = 7. Kiểm tra lại: 7 - 5 = 2. Vậy số cần điền là 7.",
+  },
+  {
+    q: "Số cần điền vào ô trống là:",
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "7 - 3 > 3 +" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "..." },
+          ],
+        },
+      ],
+      acceptedAnswers: [["0"]],
+      displayAnswer: "0",
+    },
+    options: ["0", "", "", ""],
+    answer: 0,
+    explanation:
+      "Ta có 7 - 3 = 4. Để 4 > 3 + ... thì 3 + ... phải bé hơn 4. Trong các số tự nhiên, số cần điền là 0 (vì 3 + 0 = 3 < 4).",
+  },
+  {
+    q: "Số cần điền vào dấu chấm hỏi là:",
+    image: "/assets/aistudio/image_1645d383.png",
+    imageCrop: { viewBox: "40 60 544 232", width: 624, height: 352 },
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "? =" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["4"]],
+      displayAnswer: "4",
+    },
+    options: ["4", "", "", ""],
+    answer: 0,
+    explanation:
+      "Cân đang thăng bằng. Đĩa bên trái có tổng 2 + 3 + 3 = 8. Đĩa bên phải có 2 quả cầu hồng giống nhau (8 = 4 + 4). Vậy ? = 4.",
+  },
+  {
+    q: "Số cần điền vào dấu chấm hỏi là:",
+    image: "/assets/aistudio/image_be05934c.png",
+    imageCrop: { viewBox: "90 110 770 258", width: 949, height: 555 },
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "? =" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["3"]],
+      displayAnswer: "3",
+    },
+    options: ["3", "", "", ""],
+    answer: 0,
+    explanation:
+      "Cân đang thăng bằng. Đĩa bên trái có tổng 4 + 1 + 1 = 6. Đĩa bên phải có 2 quả cầu tím giống nhau (6 = 3 + 3). Vậy ? = 3.",
+  },
+  {
+    q: "Điền số thích hợp vào chỗ trống:",
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "0 + 7 <" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "..." },
+            { type: "text", text: "< 0 + 9" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["8"]],
+      displayAnswer: "8",
+    },
+    options: ["8", "", "", ""],
+    answer: 0,
+    explanation: "Ta có 0 + 7 = 7 và 0 + 9 = 9. Số nằm giữa 7 và 9 là 8 (7 < 8 < 9).",
+  },
+  {
+    q: "Số cần điền vào dấu chấm hỏi là:",
+    image: "/assets/aistudio/image_860c5474.png",
+    imageCrop: { viewBox: "55 186 808 118", width: 919, height: 442 },
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "? =" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["3"]],
+      displayAnswer: "3",
+    },
+    options: ["3", "", "", ""],
+    answer: 0,
+    explanation:
+      "Quy luật: số ở giữa bằng tổng 4 số ở ngoài. Hình 1: 5 + 4 + 2 + 4 = 15. Hình 2: 3 + 6 + 1 + 2 = 12. Hình 3: 4 + ? + 5 + 2 = 14 → 11 + ? = 14 → ? = 3.",
+  },
+  {
+    q: "Số cần điền vào dấu chấm hỏi là:",
+    image: "/assets/aistudio/image_a7e6a6d4.png",
+    imageCrop: { viewBox: "55 188 900 120", width: 1014, height: 444 },
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "? =" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["4"]],
+      displayAnswer: "4",
+    },
+    options: ["4", "", "", ""],
+    answer: 0,
+    explanation:
+      "Quy luật: số ở giữa bằng 2 lần tổng 4 số ở ngoài. Hình 1: (2 + 1 + 3 + 1) = 7 → 7 + 7 = 14. Hình 2: (4 + 2 + 1 + 2) = 9 → 9 + 9 = 18. Hình 3: 20 = 10 + 10 nên 3 + ? + 2 + 1 = 10 → ? = 4.",
+  },
+  {
+    q: "Số cần điền vào dấu chấm hỏi là:",
+    image: "/assets/aistudio/image_63c399cc.png",
+    imageCrop: { viewBox: "60 172 900 232", width: 1019, height: 500 },
+    questionType: "essay",
+    essaySpec: {
+      layout: "row",
+      items: [
+        {
+          parts: [
+            { type: "text", text: "? =" },
+            { type: "blank", blankIndex: 0, width: "sm", placeholder: "?" },
+          ],
+        },
+      ],
+      acceptedAnswers: [["5"]],
+      displayAnswer: "5",
+    },
+    options: ["5", "", "", ""],
+    answer: 0,
+    explanation:
+      "Cân đang thăng bằng. Đĩa bên trái có tổng 2 + 4 + 4 = 10. Đĩa bên phải có 2 hình tam giác giống nhau (10 = 5 + 5). Vậy ? = 5.",
+  },
+  {
+    q: "Hình cần điền vào chỗ trống là:",
+    image: "/assets/aistudio/image_ba8e1159.png",
+    imageCrop: { viewBox: "42 74 750 632", width: 819, height: 726 },
+    options: ["Hình A", "Hình B", "Hình C", "Hình D"],
+    answer: 0,
+    explanation:
+      "Mỗi hàng ngang đều có đủ 3 màu: xanh dương, cam và xanh lá. Hàng giữa đã có màu cam và xanh lá nên ô ? phải là tinh thể màu xanh dương — đáp án đúng là Hình A.",
+  },
+];
+
+function normalizeExamTitle(title: string): string {
+  return title.trim().toLowerCase().replace(/\s+/g, " ");
+}
 
 export function cloneQuestionItem(q: Question): Question {
   return JSON.parse(JSON.stringify(q)) as Question;
@@ -3937,6 +4509,10 @@ export function buildSampleMockQuestionsFromBank(
   return result;
 }
 
+function getDefaultSampleMath2Questions(): Question[] {
+  return VIOLYMPIC_SAMPLE_MATH_2_QUESTIONS.map(cloneQuestionItem);
+}
+
 function getDefaultSampleVietnameseQuestions(bank?: QuestionBank): Question[] {
   const baseSource =
     DEFAULT_QUESTION_BANK.vietnamese.length > 0
@@ -3958,6 +4534,14 @@ export function loadSampleMockExams(bank?: QuestionBank): SampleMockExam[] {
     questions: loadOlympicSampleMathQuestions(),
     isBuiltin: true,
     createdAt: "2025-01-01T00:00:00.000Z",
+  };
+  const defaultMath2: SampleMockExam = {
+    id: BUILTIN_SAMPLE_MATH_2_ID,
+    subject: "math",
+    title: "Đề Mẫu Chuẩn 2",
+    questions: getDefaultSampleMath2Questions(),
+    isBuiltin: true,
+    createdAt: "2025-01-02T00:00:00.000Z",
   };
   const defaultVietnamese: SampleMockExam = {
     id: BUILTIN_SAMPLE_VIETNAMESE_ID,
@@ -3984,26 +4568,92 @@ export function loadSampleMockExams(bank?: QuestionBank): SampleMockExam[] {
         );
 
         const mathOverride = valid.find((item) => item.id === BUILTIN_SAMPLE_MATH_ID);
+        const math2Override = valid.find((item) => item.id === BUILTIN_SAMPLE_MATH_2_ID);
         const viOverride = valid.find((item) => item.id === BUILTIN_SAMPLE_VIETNAMESE_ID);
+        const hasCustomMath2 =
+          !math2Override &&
+          valid.some(
+            (item) =>
+              item.subject === "math" &&
+              item.id !== BUILTIN_SAMPLE_MATH_ID &&
+              normalizeExamTitle(item.title) === "đề mẫu chuẩn 2"
+          );
+
+        const alreadyMigrated = (() => {
+          try {
+            return localStorage.getItem(MIGRATION_KEY_SAMPLE_MATH_2_Q32_V7) === "1";
+          } catch {
+            return true;
+          }
+        })();
+
+        let didMutateSaved = false;
+
+        const resolvedMath2 = math2Override
+          ? (() => {
+              if (!alreadyMigrated) {
+                didMutateSaved = true;
+                return {
+                  ...math2Override,
+                  questions: getDefaultSampleMath2Questions(),
+                  isBuiltin: true,
+                };
+              }
+              return { ...math2Override, isBuiltin: true };
+            })()
+          : hasCustomMath2
+            ? null
+            : defaultMath2;
+
         const customList = valid
           .filter(
             (item) =>
-              item.id !== BUILTIN_SAMPLE_MATH_ID && item.id !== BUILTIN_SAMPLE_VIETNAMESE_ID
+              item.id !== BUILTIN_SAMPLE_MATH_ID &&
+              item.id !== BUILTIN_SAMPLE_MATH_2_ID &&
+              item.id !== BUILTIN_SAMPLE_VIETNAMESE_ID
           )
-          .map((item) => ({ ...item, isBuiltin: false }));
+          .map((item) => {
+            if (
+              !alreadyMigrated &&
+              item.subject === "math" &&
+              normalizeExamTitle(item.title) === "đề mẫu chuẩn 2"
+            ) {
+              didMutateSaved = true;
+              return {
+                ...item,
+                questions: getDefaultSampleMath2Questions(),
+                isBuiltin: false,
+              };
+            }
+            return { ...item, isBuiltin: false };
+          });
 
-        return [
+        const result: SampleMockExam[] = [
           mathOverride ? { ...mathOverride, isBuiltin: true } : defaultMath,
+          ...(resolvedMath2 ? [resolvedMath2] : []),
           viOverride ? { ...viOverride, isBuiltin: true } : defaultVietnamese,
           ...customList,
         ];
+
+        if (!alreadyMigrated) {
+          try {
+            if (didMutateSaved) {
+              saveSampleMockExams(result);
+            }
+            localStorage.setItem(MIGRATION_KEY_SAMPLE_MATH_2_Q32_V7, "1");
+          } catch {
+            // Ignore storage quota errors
+          }
+        }
+
+        return result;
       }
     }
   } catch {
     // Fallback to defaults
   }
 
-  return [defaultMath, defaultVietnamese];
+  return [defaultMath, defaultMath2, defaultVietnamese];
 }
 
 export function saveSampleMockExams(exams: SampleMockExam[]): void {
@@ -4022,6 +4672,13 @@ export function resetSampleMockExams(): void {
   try {
     localStorage.removeItem(STORAGE_KEY_SAMPLE_MOCK_EXAMS);
     localStorage.removeItem(STORAGE_KEY_OLYMPIC_SAMPLE_30);
+    localStorage.removeItem("violympic_lop1_migrated_sample_math_2_q4_v1");
+    localStorage.removeItem("violympic_lop1_migrated_sample_math_2_q4_v2");
+    localStorage.removeItem("violympic_lop1_migrated_sample_math_2_q4_v3");
+    localStorage.removeItem("violympic_lop1_migrated_sample_math_2_q9_v4");
+    localStorage.removeItem("violympic_lop1_migrated_sample_math_2_q19_v5");
+    localStorage.removeItem("violympic_lop1_migrated_sample_math_2_q26_v6");
+    localStorage.removeItem(MIGRATION_KEY_SAMPLE_MATH_2_Q32_V7);
   } catch {
     // Ignore
   }

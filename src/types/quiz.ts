@@ -51,7 +51,9 @@ export type QuestionDiagramId =
   | "olympic-arrow-plus2-8"
   | "olympic-mice-direction"
   | "olympic-find-shadow"
-  | "olympic-count-5-thermometer";
+  | "olympic-count-5-thermometer"
+  | "violympic-count-5-pics-3"
+  | "violympic-bird-nest-2";
 
 export interface Question {
   q: string;
